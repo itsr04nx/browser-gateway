@@ -41,6 +41,7 @@ from email.utils import formataddr
 from typing import Dict, List, Optional
 
 import docker
+from docker.types import Mount
 import dns.message
 import dns.query
 import dns.rdataclass
@@ -80,6 +81,11 @@ _opencode_ready_lock = threading.Lock()
 # serves /api/workspace, the idle reaper and every other Docker call.
 _opencode_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="opencode-ready")
 FF_IMAGE = os.getenv("FF_IMAGE", "lscr.io/linuxserver/firefox:latest")
+WORKSPACE_IDENTITY_INIT = os.getenv(
+    "WORKSPACE_IDENTITY_INIT",
+    "/home/ubuntu/Workspace/browser/workspace-identity-init.sh",
+)
+WORKSPACE_IDENTITY_LABEL = "username-home-v1-fixed-shadow"
 NGINX_IP = os.getenv("NGINX_IP", "172.30.0.2")
 # Mail protocols (IMAP/SMTP) are published on the docker bridge gateway,
 # not proxied by nginx. Point mail hostnames at the host so 993/465/587
@@ -235,6 +241,8 @@ DEFAULT_GOTOS = [
     ("go", "https://goto.rohan.run.place/gotos", "In-House DNS", "Firm-wide short names & DNS gotos manager", "Network", "compass", 1),
     ("firewall", "https://firewall.rohan.run.place/", "Firewall & Traffic Limiter", "AdGuard Home DNS firewall, query inspector & Squid traffic control", "Infrastructure", "shield", 1),
     ("internal", "https://internal.rohan.run.place/", "Internal Homelab Hub", "Internal-only applications, developer portals and services", "Administration", "layers", 1),
+    ("portal", "https://internal.rohan.run.place/", "Firm Portal", "Home portal: app tiles, internal-only labels and site access control", "Administration", "home", 1),
+    ("home", "https://internal.rohan.run.place/", "Firm Portal", "Home portal: app tiles, internal-only labels and site access control", "Administration", "home", 1),
     ("whoami", "https://auth.rohan.run.place/whoami", "WhoAmI", "Read-only inspector of all stored identity, group & session data for your account", "Administration", "user", 1),
     ("status", "https://status.rohan.run.place/", "System Status", "Live lightweight status indicator and auto-registering health monitor for all homelab services", "Infrastructure", "activity", 1),
     ("jobs", "https://jobs.rohan.run.place/", "Scheduled Jobs & Audit", "Unified monitor, control plane, and audit log for host timers, cron, and app loops", "Infrastructure", "activity", 1),
@@ -1067,25 +1075,45 @@ def create_container(user: str, ip: str) -> None:
     for _mail_host in ("webmail", "webmail.rohan.run.place"):
         all_hosts[_mail_host] = NGINX_IP
 
+    ws_hostname = f"{user.replace('_', '-')}-workspace"
     container = dc().containers.create(
         FF_IMAGE,
         name=name,
+        hostname=ws_hostname,
         network=BROWSER_NET,
         environment={
             "PUID": "1000",
             "PGID": "1000",
             "TZ": TZ,
             "SELKIES_DESKTOP": "true",
+            # Meaningful shell identity: real LLDAP username, <user>-workspace
+            # hostname, and /home/<user> (same persistent config volume as
+            # /config, so all existing data and /config-based integrations work).
+            "WORKSPACE_USER": user,
+            "HOME": f"/home/{user}",
+            "USER": user,
+            "LOGNAME": user,
             # Resolution follows the client window, so text is rendered at the
             # real pixel size instead of being upscaled from 720p.  Users can
             # pick a preset or a custom size live in the sidebar's Resolution
             # tab; the server must not force manual mode or it ignores them.
             "SELKIES_UI_SIDEBAR_SHOW_SCREEN_SETTINGS": "true",
             "SELKIES_ENABLE_RESIZE": "true",
-            "SELKIES_FRAMERATE": "20,8-30",
-            # Allow quality tuning (initial 30, range 22-34) so users can
-            # sharpen text further when bandwidth allows.
-            "SELKIES_VIDEO_CRF": "30,22-34",
+            # Low-bandwidth/lossy-link profile (Rohan's path: ~0.4-1.5 Mbps
+            # fluctuating, 60-115 ms min RTT, ~3% retransmits). Keep bytes/frame
+            # small: 12 fps (8-15 allowed), CRF 32 (26-38), peak 900 kbps
+            # (300-900) so the client cannot select 1.4+ Mbps and trigger
+            # backpressure/frame drops. No audio stream competing with video.
+            # CSS scaling halves HiDPI backing-store pixels. Paint-over is
+            # tamed (CRF 26, 2-frame burst instead of CRF 18/5) so updating a
+            # still screen doesn't spike the link.
+            "SELKIES_FRAMERATE": "12,8-15",
+            "SELKIES_VIDEO_BITRATE": "700,300-900",
+            "SELKIES_VIDEO_CRF": "32,26-38",
+            "SELKIES_VIDEO_PAINTOVER_CRF": "26-26",
+            "SELKIES_VIDEO_PAINTOVER_BURST_FRAMES": "2-2",
+            "SELKIES_AUDIO_ENABLED": "false",
+            "SELKIES_USE_CSS_SCALING": "true",
             "SELKIES_ENCODER": "h264enc",
             "SELKIES_CPU_ENCODE_THREADING": "true|locked",
             "SELKIES_VIDEO_STREAMING_MODE": "false|locked",
@@ -1106,23 +1134,39 @@ def create_container(user: str, ip: str) -> None:
         },
         volumes={
             f"{name}-config": {"bind": "/config", "mode": "rw"},
+            WORKSPACE_IDENTITY_INIT: {"bind": "/custom-cont-init.d/10-workspace-identity", "mode": "ro"},
             policies: {"bind": "/usr/lib/firefox/distribution/policies.json", "mode": "ro"},
             "/home/ubuntu/Workspace/browser/internal-ca.crt": {"bind": "/usr/lib/firefox/distribution/internal-ca.crt", "mode": "ro"},
             "/home/ubuntu/Workspace/browser/selkies-proot": {"bind": "/usr/local/bin/selkies-proot", "mode": "ro"},
             "/home/ubuntu/Workspace/browser/00-proxy.sh": {"bind": "/etc/profile.d/00-proxy.sh", "mode": "ro"},
             "/opt/opencode/bin/opencode": {"bind": "/usr/local/bin/opencode", "mode": "ro"},
+            # Host-installed FreeBuff CLI (Node 22 + npm package), human-only;
+            # see workspace-identity-init.sh for the desktop launcher.
+            "/opt/freebuff": {"bind": "/opt/freebuff", "mode": "ro"},
+            "/opt/freebuff/freebuff-wrapper": {"bind": "/usr/local/bin/freebuff", "mode": "ro"},
         },
+        mounts=[
+            Mount(target=f"/home/{user}", source=f"{name}-config", type="volume", read_only=False),
+        ],
         extra_hosts=all_hosts,
         dns=[GATEWAY_IP, "172.30.0.5"],
         shm_size="1g",
         mem_limit="5120m",
         nano_cpus=1_750_000_000,
+        # Weight under CPU contention: workspace (incl. software x264) wins over
+        # background Paperclip polling (set to cpu_shares=512 via docker update).
+        cpu_shares=1536,
         pids_limit=4096,
                 restart_policy={"Name": "no"},
-        labels={"browser.managed": "true", "browser.user": user, "browser.share": "secure-v1"},
+        labels={
+            "browser.managed": "true",
+            "browser.user": user,
+            "browser.share": "secure-v1",
+            "browser.identity": WORKSPACE_IDENTITY_LABEL,
+        },
         cap_drop=["ALL"],
         devices=["/dev/net/tun:/dev/net/tun:rwm"],
-        cap_add=["CHOWN", "SETUID", "SETGID", "DAC_OVERRIDE", "FOWNER", "KILL", "SYS_PTRACE", "NET_ADMIN"],
+        cap_add=["CHOWN", "SETUID", "SETGID", "DAC_OVERRIDE", "FOWNER", "KILL", "SYS_PTRACE", "NET_ADMIN", "AUDIT_WRITE"],
     )
     browser_net = dc().networks.get(BROWSER_NET)
     try:
@@ -1181,6 +1225,25 @@ def container_is_stale(container) -> bool:
         return False
     # Secure mode (share broker) must be present before a session can be used.
     if container_missing_secure_mode(container):
+        return True
+    owner = labels.get("browser.user") or ""
+    if not owner:
+        return True
+    if labels.get("browser.identity") != WORKSPACE_IDENTITY_LABEL:
+        return True
+    if env.get("WORKSPACE_USER") != owner:
+        return True
+    if env.get("HOME") != f"/home/{owner}":
+        return True
+    config = container.attrs.get("Config") or {}
+    if config.get("Hostname") != f"{owner.replace('_', '-')}-workspace":
+        return True
+    mount_targets = {
+        m.get("Destination")
+        for m in (container.attrs.get("Mounts") or [])
+        if isinstance(m, dict)
+    }
+    if f"/home/{owner}" not in mount_targets:
         return True
     for key in ("SELKIES_MANUAL_RESOLUTION", "SELKIES_MANUAL_WIDTH", "SELKIES_MANUAL_HEIGHT"):
         if env.get(key) not in (None, "", "0", "false", "False"):
@@ -1283,9 +1346,10 @@ async def ensure_session(user: str, groups: str = "admins,apps-all,ai-dev-core,b
                     await asyncio.to_thread(container.start)
             else:
                 # A running session is normally left untouched, but secure
-                # mode is a credential boundary: upgrade it once, in place.
-                if container_missing_secure_mode(container):
-                    log.info("recreating running %s to enable secure sharing", name)
+                # mode is a credential boundary and identity changes must be
+                # applied; upgrade it once, in place.
+                if container_is_stale(container):
+                    log.info("recreating running %s to apply current settings", name)
                     await asyncio.to_thread(recreate_container, user)
                     container = await asyncio.to_thread(dc().containers.get, name)
                     ip = container_ip_on(container, BROWSER_NET)
@@ -1543,6 +1607,8 @@ PORTAL_HTML = """<!doctype html>
 <title>Firm Portal & Cloud Browser</title>
 <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=3">
 <script src="https://ui.rohan.run.place/run-ui.js?v=3" defer></script>
+<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
+<script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
 <style>
   :root { color-scheme: light; --bg:var(--rui-bg,#f8fafc); --panel:var(--rui-surface,#ffffff); --panel-hover:var(--rui-surface-subtle,#f1f5f9); --line:var(--rui-border,#e2e8f0); --text:var(--rui-text,#0f172a); --muted:var(--rui-text-muted,#64748b); --accent:var(--rui-primary,#2563eb); --green:var(--rui-success,#16a34a); }
   * { box-sizing: border-box; }
@@ -1577,8 +1643,65 @@ PORTAL_HTML = """<!doctype html>
   .tile-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:.5rem; }
   .tile-name { font-weight:600; font-size:.92rem; }
   .tile-goto { font-family:ui-monospace, monospace; font-size:.72rem; color:var(--rui-primary,#2563eb); background:var(--rui-primary-soft,#eff6ff); padding:.15rem .45rem; border-radius:6px; }
-  .tile-desc { color:var(--muted); font-size:.76rem; line-height:1.3; }
-  .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); }
+  .tile-internal { font-size:.68rem; font-weight:600; color:#92400e; background:#fef3c7; border:1px solid #fcd34d; padding:.1rem .45rem; border-radius:999px; white-space:nowrap; }
+  .tile-internal::before { content:"\1F512"; margin-right:.25rem; font-size:.62rem; }
+  .h2-note { font-size:.72rem; font-weight:400; letter-spacing:normal; text-transform:none; color:var(--muted); }
+  .switch { position:relative; display:inline-block; width:42px; height:22px; vertical-align:middle; }
+  .switch input { opacity:0; width:0; height:0; }
+  .switch .slider { position:absolute; inset:0; cursor:pointer; background:#cbd5e1; border-radius:999px; transition:background .15s; }
+  .switch .slider::before { content:""; position:absolute; height:16px; width:16px; left:3px; top:3px; background:#fff; border-radius:50%; transition:transform .15s; }
+  .switch input:checked + .slider { background:#d97706; }
+  .switch input:checked + .slider::before { transform:translateX(20px); }
+  .switch input:focus-visible + .slider { outline:2px solid var(--accent); outline-offset:2px; }
+  .access-row-state { font-size:.78rem; color:var(--muted); }
+  .hdr-link { font-size:.82rem; color:var(--accent); text-decoration:none; font-weight:500; }
+  .hdr-link:hover { text-decoration:underline; }
+  section#accessPanel { scroll-margin-top:1rem; }
+
+  /* section shells */
+  .internal-panel { background:#fffbeb; border:1px solid #fcd34d; border-radius:14px; padding:1rem 1.15rem 1.25rem; margin:1.4rem 0 2rem; }
+  .internal-panel h2 { margin:0 0 .9rem; color:#92400e; }
+  .internal-panel h2 .h2-note { display:block; margin-top:.25rem; }
+  .panel-card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:1.15rem 1.25rem 1.35rem; margin:2rem 0; box-shadow:0 1px 2px rgba(15,23,42,.05); }
+  .panel-card > h2 { margin:0; }
+  .panel-card > .hint { margin:.3rem 0 1rem; max-width:78ch; }
+  .section-head { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+  .section-head h2 { margin:0 0 .9rem; }
+
+  /* access table */
+  .table-container { border:1px solid var(--line); border-radius:12px; overflow:auto; background:var(--panel); max-height:60vh; }
+  table.access { width:100%; border-collapse:separate; border-spacing:0; font-size:.86rem; }
+  table.access thead th { position:sticky; top:0; z-index:1; background:var(--rui-surface-subtle,#f1f5f9); color:var(--muted); font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; font-weight:600; text-align:left; padding:.6rem .95rem; border-bottom:1px solid var(--line); }
+  table.access td { padding:.6rem .95rem; border-bottom:1px solid var(--line); vertical-align:middle; }
+  table.access tbody tr:last-child td { border-bottom:none; }
+  table.access tbody tr:hover { background:var(--rui-surface-subtle,#f8fafc); }
+  table.access td.name-cell { font-weight:600; }
+  table.access td.switch-cell { width:120px; }
+  table.access td.state-cell { width:130px; }
+  .state-pill { display:inline-block; font-size:.72rem; font-weight:600; padding:.15rem .55rem; border-radius:999px; white-space:nowrap; }
+  .state-internal { color:#92400e; background:#fef3c7; border:1px solid #fcd34d; }
+  .state-public { color:#166534; background:#dcfce7; border:1px solid #86efac; }
+  .state-busy { color:#475569; background:#f1f5f9; border:1px solid #cbd5e1; }
+  .state-fail { color:#991b1b; background:#fee2e2; border:1px solid #fca5a5; }
+  .target-link { color:var(--accent); text-decoration:none; font-size:.82rem; font-family:ui-monospace, monospace; }
+  .target-link:hover { text-decoration:underline; }
+  .access-toolbar { display:flex; gap:.6rem; align-items:center; margin:0 0 .8rem; flex-wrap:wrap; }
+  .access-toolbar input { flex:1; min-width:180px; max-width:320px; padding:.5rem .7rem; border:1px solid var(--line); border-radius:8px; font-size:.84rem; background:var(--panel); color:var(--text); }
+  .access-toolbar input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+  .access-count { font-size:.78rem; color:var(--muted); }
+  @media (max-width:680px) {
+    table.access td, table.access thead th { padding:.5rem .6rem; }
+    table.access td.state-cell { display:none; }
+    .internal-panel, .panel-card { padding:.9rem 1rem 1.1rem; border-radius:12px; }
+  }
+  .tile-desc { color:var(--muted); font-size:.76rem; line-height:1.35; margin-top:.35rem; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); flex:0 0 auto; }
+  .tile-top { gap:.45rem; }
+  .tile-top .tile-internal { margin-left:auto; }
+  .tile:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .grid { gap:.9rem; }
+  .tile { min-height:104px; }
+  header { position:sticky; top:0; z-index:20; }
 
   .sandbox { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:.9rem; margin-bottom:.7rem; }
   .sandbox-head { display:flex; align-items:center; gap:.5rem; font-size:.9rem; }
@@ -1597,6 +1720,7 @@ PORTAL_HTML = """<!doctype html>
 <body>
 <header>
   <h1>Firm Cloud Portal <span class="badge-net">In-House DNS Active</span></h1>
+  <nav id="hdrAccess" style="display:none;margin-left:auto;margin-right:.8rem"><a class="hdr-link" href="#accessPanel">Site access control</a></nav>
   <a class="rui-user-badge" href="https://auth.rohan.run.place/whoami" data-rui-user-badge><img class="rui-avatar-img" src="https://auth.rohan.run.place/whoami/avatar" alt="__USER__"><div><div class="rui-user-name">__USER__</div><div class="rui-user-role">...</div></div></a>
 </header>
 <main>
@@ -1612,8 +1736,29 @@ PORTAL_HTML = """<!doctype html>
     </div>
   </div>
 
+  <section class="internal-panel">
+  <h2>Internal only <span class="h2-note">Blocked from the public internet. Reachable only from the firm workspace, Tailscale and the LAN.</span></h2>
+  <div class="grid" id="gridInternal">
+    <a class="tile" href="https://internal.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#06b6d4;"></span><span class="tile-goto">internal/</span><span class="tile-internal" title="Nginx denies all networks except Docker, Tailscale and LAN (internal-only.conf).">Internal only</span></div>
+      <div class="tile-name">Internal Hub</div>
+      <div class="tile-desc">Internal-only applications and developer portal</div>
+    </a>
+    <a class="tile" href="https://goto.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#4f8cff;"></span><span class="tile-goto">goto/</span><span class="tile-internal" title="Nginx denies all networks except Docker, Tailscale and LAN (internal-only.conf).">Internal only</span></div>
+      <div class="tile-name">In-House DNS</div>
+      <div class="tile-desc">Configure &amp; define firm-wide gotos</div>
+    </a>
+    <a class="tile" href="https://jobs.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#2563eb;"></span><span class="tile-goto">jobs/</span><span class="tile-internal" title="Nginx denies all networks except Docker, Tailscale and LAN (internal-only.conf).">Internal only</span></div>
+      <div class="tile-name">Scheduled Jobs &amp; Audit</div>
+      <div class="tile-desc">Timers, cron rules, app loops &amp; control audit log</div>
+    </a>
+  </div>
+  </section>
+
   <h2>Enterprise Applications <a href="/gotos">View all go links &rarr;</a></h2>
-  <div class="grid">
+  <div class="grid" id="gridPublic">
     <a class="tile" href="https://koel.rohan.run.place/">
       <div class="tile-top"><span class="dot" style="background:#ec4899;"></span><span class="tile-goto">koel/</span></div>
       <div class="tile-name">Koel Music</div>
@@ -1659,11 +1804,6 @@ PORTAL_HTML = """<!doctype html>
       <div class="tile-name">SSO Portal</div>
       <div class="tile-desc">Authelia Single Sign-On identity portal</div>
     </a>
-    <a class="tile" href="https://internal.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#06b6d4;"></span><span class="tile-goto">internal/</span></div>
-      <div class="tile-name">Internal Hub</div>
-      <div class="tile-desc">Internal-only applications and developer portal</div>
-    </a>
     <a class="tile" href="https://firewall.rohan.run.place/">
       <div class="tile-top"><span class="dot" style="background:#10b981;"></span><span class="tile-goto">firewall/</span></div>
       <div class="tile-name">Firewall & Proxy</div>
@@ -1673,11 +1813,6 @@ PORTAL_HTML = """<!doctype html>
       <div class="tile-top"><span class="dot" style="background:#10b981;"></span><span class="tile-goto">status/</span></div>
       <div class="tile-name">System Status</div>
       <div class="tile-desc">Live lightweight status indicator & monitor</div>
-    </a>
-    <a class="tile" href="https://jobs.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#2563eb;"></span><span class="tile-goto">jobs/</span></div>
-      <div class="tile-name">Scheduled Jobs &amp; Audit</div>
-      <div class="tile-desc">Timers, cron rules, app loops &amp; control audit log</div>
     </a>
     <a class="tile" href="https://db.rohan.run.place/">
       <div class="tile-top"><span class="dot" style="background:#2563eb;"></span><span class="tile-goto">db/</span></div>
@@ -1689,17 +1824,27 @@ PORTAL_HTML = """<!doctype html>
       <div class="tile-name">Firm Incident Viewer</div>
       <div class="tile-desc">Indexed incident runbooks, LDAP avatars &amp; alert stream</div>
     </a>
-    <a class="tile" href="https://goto.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#4f8cff;"></span><span class="tile-goto">goto/</span></div>
-      <div class="tile-name">In-House DNS</div>
-      <div class="tile-desc">Configure & define firm-wide gotos</div>
-    </a>
     <a class="tile" href="/docs">
       <div class="tile-top"><span class="dot" style="background:#10b981;"></span><span class="tile-goto">/api/docs</span></div>
       <div class="tile-name">Firm Documentation</div>
       <div class="tile-desc">Browse & query Memory docs API</div>
     </a>
   </div>
+
+  <section id="accessPanel" class="panel-card" style="display:none">
+    <h2>Site access control</h2>
+    <p class="hint">Admins only. Switch on = nginx blocks every network except Docker, Tailscale and the LAN. Switch off = the site is open to the public internet. SSO still applies in both cases.</p>
+    <div class="access-toolbar">
+      <input id="accessFilter" type="search" placeholder="Filter by name or host…" aria-label="Filter sites">
+      <span class="access-count" id="accessCount"></span>
+    </div>
+    <div class="table-container">
+      <table class="access">
+        <thead><tr><th>Service</th><th>Host</th><th class="switch-cell">Internal only</th><th class="state-cell">State</th></tr></thead>
+        <tbody id="accessRows"><tr><td colspan="4" class="access-row-state">Loading sites…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
 
   <h2>OAuth Callback Forwarder</h2>
   <p class="hint">Paste a <code>http://127.0.0.1:&lt;port&gt;/callback?...</code> or <code>localhost</code> redirect URL from CLI logins (OpenCode, Cloudflare, Codex, etc.) to complete authentication on the server.</p>
@@ -1718,7 +1863,10 @@ PORTAL_HTML = """<!doctype html>
 
   <h2>Sandbox ports</h2>
   <p class="hint">Expose a service bound to <code>127.0.0.1</code> inside an OpenHands sandbox. Only reachable from this browser.</p>
-  <div id="sandboxes" class="muted">Loading sandboxes…</div>
+  <div id="sandboxes" class="muted" aria-busy="true">
+    <div class="sandbox" aria-hidden="true"><div class="rui-skel rui-skel-line" style="width:38%;height:14px;margin:2px 0"></div><div class="rui-skel rui-skel-pill" style="margin-top:.6rem"></div></div>
+    <div class="sandbox" aria-hidden="true"><div class="rui-skel rui-skel-line" style="width:30%;height:14px;margin:2px 0"></div><div class="rui-skel rui-skel-pill" style="margin-top:.6rem"></div></div>
+  </div>
 </main>
 <script>
 // Silent SSO Pre-authentication handshake for cloud browser session
@@ -1816,7 +1964,107 @@ async function forwardOauth() {
     btn.textContent = 'Complete Auth';
   }
 }
+// ---- site access control (internal-only toggle) ----
+async function loadAccess() {
+  let data;
+  try {
+    const res = await fetch('/api/access');
+    if (!res.ok) return;
+    data = await res.json();
+  } catch (e) { return; }
+  const map = {};
+  (data.sites || []).forEach(s => { map[s.host] = s; });
+  const gi = document.getElementById('gridInternal');
+  const gp = document.getElementById('gridPublic');
+  document.querySelectorAll('.tile').forEach(tile => {
+    let host = '';
+    try { host = new URL(tile.href, location.href).hostname; } catch (e) { return; }
+    const s = map[host];
+    if (!s) return;
+    const top = tile.querySelector('.tile-top');
+    let badge = tile.querySelector('.tile-internal');
+    if (s.internal) {
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'tile-internal';
+        badge.title = 'Nginx denies all networks except Docker, Tailscale and LAN (internal-only.conf).';
+        badge.textContent = 'Internal only';
+        top.appendChild(badge);
+      }
+      if (gi && tile.parentElement !== gi) gi.appendChild(tile);
+    } else {
+      if (badge) badge.remove();
+      if (gp && tile.parentElement !== gp) gp.appendChild(tile);
+    }
+  });
+  if (data.admin) renderAccess(data.sites || []);
+}
+
+let accessSites = [];
+let accessQuery = '';
+
+function renderAccess(sites) {
+  accessSites = sites || [];
+  const panel = document.getElementById('accessPanel');
+  const body = document.getElementById('accessRows');
+  if (!panel || !body) return;
+  panel.style.display = '';
+  const nav = document.getElementById('hdrAccess');
+  if (nav) nav.style.display = '';
+  const filter = document.getElementById('accessFilter');
+  if (filter && !filter.dataset.wired) {
+    filter.dataset.wired = '1';
+    filter.oninput = () => { accessQuery = filter.value.trim().toLowerCase(); paintAccessRows(); };
+  }
+  paintAccessRows();
+}
+
+function paintAccessRows() {
+  const body = document.getElementById('accessRows');
+  if (!body) return;
+  const q = accessQuery;
+  const rows = accessSites.filter(s => !q || s.label.toLowerCase().includes(q) || s.host.includes(q));
+  const internalCount = accessSites.filter(s => s.internal).length;
+  const count = document.getElementById('accessCount');
+  if (count) count.textContent = `${rows.length} of ${accessSites.length} sites\u00b7 ${internalCount} internal only`;
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="4" class="access-row-state">No site matches this filter.</td></tr>';
+    return;
+  }
+  body.innerHTML = rows.map(s => `<tr>
+      <td class="name-cell">${esc(s.label)}</td>
+      <td><a class="target-link" href="https://${esc(s.host)}/" target="_blank" rel="noopener">${esc(s.host)}</a></td>
+      <td class="switch-cell"><label class="switch"><input type="checkbox" data-host="${esc(s.host)}" ${s.internal ? 'checked' : ''} aria-label="Block ${esc(s.host)} to internal networks only"><span class="slider"></span></label></td>
+      <td class="state-cell" data-state="${esc(s.host)}"><span class="state-pill ${s.internal ? 'state-internal' : 'state-public'}">${s.internal ? 'Internal only' : 'Public'}</span></td>
+    </tr>`).join('');
+  body.querySelectorAll('input[data-host]').forEach(input => { input.onchange = () => toggleAccess(input); });
+}
+
+async function toggleAccess(input) {
+  const host = input.dataset.host;
+  const want = input.checked;
+  const cell = document.querySelector('[data-state="' + host + '"]');
+  input.disabled = true;
+  if (cell) cell.innerHTML = '<span class="state-pill state-busy">Saving\u2026</span>';
+  try {
+    const res = await fetch('/api/access', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({host: host, internal: want})
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || ('HTTP ' + res.status));
+    await loadAccess();
+  } catch (err) {
+    input.checked = !want;
+    if (cell) cell.innerHTML = `<span class="state-pill state-fail" title="${esc(String(err.message)).slice(0, 200)}">Failed</span>`;
+  } finally {
+    input.disabled = false;
+  }
+}
+
 load();
+loadAccess();
 </script>
 </body>
 </html>
@@ -1830,6 +2078,8 @@ STATUS_HTML = """<!doctype html>
 <title>System Status | Rohan Run Place</title>
 <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=3">
 <script src="https://ui.rohan.run.place/run-ui.js?v=3" defer></script>
+<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
+<script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2217,7 +2467,12 @@ STATUS_HTML = """<!doctype html>
   </div>
 
   <div class="services-grid" id="servicesGrid">
-    <div style="grid-column:1/-1; text-align:center; padding:3rem; color:var(--muted);">Loading live status data…</div>
+    <div style="grid-column:1/-1; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem;" aria-busy="true" aria-label="Loading live status data">
+      <div class="rui-skel rui-skel-card" aria-hidden="true"></div>
+      <div class="rui-skel rui-skel-card" aria-hidden="true"></div>
+      <div class="rui-skel rui-skel-card" aria-hidden="true"></div>
+      <div class="rui-skel rui-skel-card" aria-hidden="true"></div>
+    </div>
   </div>
 
   <!-- Auto-Discovered Containers Table -->
@@ -2397,6 +2652,8 @@ GOTOS_HTML = """<!doctype html>
 <title>In-House DNS & Gotos Management</title>
 <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=3">
 <script src="https://ui.rohan.run.place/run-ui.js?v=3" defer></script>
+<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
+<script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
 <style>
   :root { color-scheme: light; --bg:var(--rui-bg,#f8fafc); --panel:var(--rui-surface,#ffffff); --panel-alt:var(--rui-surface-subtle,#f1f5f9); --line:var(--rui-border,#e2e8f0); --text:var(--rui-text,#0f172a); --muted:var(--rui-text-muted,#64748b); --accent:var(--rui-primary,#2563eb); --accent-hover:var(--rui-primary-hover,#1d4ed8); --green:var(--rui-success,#16a34a); --red:var(--rui-danger,#dc2626); }
   * { box-sizing: border-box; }
@@ -2505,7 +2762,9 @@ GOTOS_HTML = """<!doctype html>
         </tr>
       </thead>
       <tbody id="gotosBody">
-        <tr><td colspan="5" style="text-align:center; color:var(--muted); padding:2rem;">Loading gotos…</td></tr>
+        <tr aria-hidden="true"><td><div class="rui-skel" style="width:80px"></div></td><td><div class="rui-skel" style="width:60%"></div></td><td><div class="rui-skel" style="width:90%"></div></td><td><div class="rui-skel rui-skel-pill" style="height:20px;width:70px"></div></td><td><div class="rui-skel" style="width:120px"></div></td></tr>
+        <tr aria-hidden="true"><td><div class="rui-skel" style="width:70px"></div></td><td><div class="rui-skel" style="width:45%"></div></td><td><div class="rui-skel" style="width:75%"></div></td><td><div class="rui-skel rui-skel-pill" style="height:20px;width:70px"></div></td><td><div class="rui-skel" style="width:120px"></div></td></tr>
+        <tr aria-hidden="true"><td><div class="rui-skel" style="width:90px"></div></td><td><div class="rui-skel" style="width:55%"></div></td><td><div class="rui-skel" style="width:85%"></div></td><td><div class="rui-skel rui-skel-pill" style="height:20px;width:70px"></div></td><td><div class="rui-skel" style="width:120px"></div></td></tr>
       </tbody>
     </table>
   </div>
@@ -2824,11 +3083,180 @@ async def root_router(request: Request):
 
 @app.api_route("/portal", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def portal(request: Request):
-    source = request.client.host if request.client else ""
-    row = query("SELECT username FROM sessions WHERE ip = ?", (source,))
-    user = row[0]["username"] if row else "guest"
+    user, _groups = await _identity(request)
+    if not user:
+        source = request.client.host if request.client else ""
+        row = query("SELECT username FROM sessions WHERE ip = ?", (source,))
+        user = row[0]["username"] if row else "guest"
     return HTMLResponse(PORTAL_HTML.replace("__USER__", html.escape(user)))
 
+
+
+# --------------------------------------------------------------------------- #
+# site access control: internal-only toggle (edits the nginx include)
+# --------------------------------------------------------------------------- #
+NGINX_CONTAINER = os.getenv("NGINX_CONTAINER", "authelia-nginx")
+NGINX_CONF_PATH = os.getenv("NGINX_CONF_PATH", "/etc/nginx/conf.d/default.conf")
+INTERNAL_INCLUDE = "include /etc/nginx/snippets/internal-only.conf;"
+ACCESS_BACKUP_DIR = os.getenv("ACCESS_BACKUP_DIR", "/app/access-backups")
+
+ACCESS_SITE_LABELS = {
+    "goto.rohan.run.place": "In-House DNS & Gotos",
+    "internal.rohan.run.place": "Internal Hub / MyApps",
+    "jobs.rohan.run.place": "Scheduled Jobs & Audit",
+    "db.rohan.run.place": "Firm DB Explorer",
+    "incidents.rohan.run.place": "Incident Viewer",
+    "myai.rohan.run.place": "MyAI Copilot",
+    "repo.rohan.run.place": "Repo Explorer",
+    "ai.rohan.run.place": "Firm AI Gateway",
+    "paperclip.rohan.run.place": "Paperclip Agents",
+    "metrics.rohan.run.place": "Cluster Metrics",
+    "browser.rohan.run.place": "Cloud Browser",
+    "myapps.rohan.run.place": "MyApps Workspaces",
+    "openhands.rohan.run.place": "OpenHands",
+    "opencode.rohan.run.place": "OpenCode",
+    "cockpit.rohan.run.place": "Cockpit Admin",
+    "portainer.rohan.run.place": "Portainer",
+    "mail.rohan.run.place": "SnappyMail",
+    "mailpit.rohan.run.place": "Mailpit",
+    "koel.rohan.run.place": "Koel Music",
+    "firewall.rohan.run.place": "Firewall & Proxy",
+    "status.rohan.run.place": "System Status",
+    "user.rohan.run.place": "LLDAP User Directory",
+    "auth.rohan.run.place": "SSO Portal",
+    "ui.rohan.run.place": "RunUI Design System",
+}
+
+
+def _nginx_exec(cmd: str):
+    try:
+        container = dc().containers.get(NGINX_CONTAINER)
+    except NotFound:
+        raise HTTPException(status_code=503, detail="nginx container not found")
+    res = container.exec_run(["/bin/sh", "-c", cmd])
+    return res.exit_code, (res.output or b"").decode("utf-8", "replace")
+
+
+def _read_nginx_conf() -> str:
+    code, out = _nginx_exec("cat " + NGINX_CONF_PATH)
+    if code != 0:
+        raise HTTPException(status_code=503, detail="cannot read the nginx config")
+    return out
+
+
+def _server_blocks(lines: List[str]):
+    blocks, start, depth = [], None, 0
+    for i, line in enumerate(lines):
+        s = line.strip()
+        if start is None and re.match(r"^server\s*\{", s):
+            start, depth = i, s.count("{") - s.count("}")
+            continue
+        if start is not None:
+            depth += s.count("{") - s.count("}")
+            if depth <= 0:
+                blocks.append((start, i))
+                start = None
+    return blocks
+
+
+def _block_names(lines: List[str], a: int, b: int) -> List[str]:
+    for line in lines[a:b + 1]:
+        s = line.strip()
+        if s.startswith("server_name"):
+            return [n for n in s[len("server_name"):].strip().rstrip(";").split()
+                    if "." in n and not n.startswith("~") and not n.startswith('"')
+                    and "$" not in n and "*" not in n]
+    return []
+
+
+def parse_access_sites(conf: str) -> List[dict]:
+    lines = conf.splitlines()
+    sites: Dict[str, bool] = {}
+    for a, b in _server_blocks(lines):
+        names = _block_names(lines, a, b)
+        if not names:
+            continue
+        internal = any(INTERNAL_INCLUDE in line for line in lines[a:b + 1])
+        for name in names:
+            sites[name] = sites.get(name, False) or internal
+    return [{"host": h, "label": ACCESS_SITE_LABELS.get(h, h), "internal": sites[h]}
+            for h in sorted(sites)]
+
+
+def _set_host_internal(conf: str, host: str, internal: bool):
+    lines = conf.splitlines()
+    blocks = [bl for bl in _server_blocks(lines) if host in _block_names(lines, *bl)]
+    if not blocks:
+        return None
+    for a, b in reversed(blocks):
+        has = any(INTERNAL_INCLUDE in line for line in lines[a:b + 1])
+        if internal and not has:
+            lines.insert(a + 1, "    " + INTERNAL_INCLUDE)
+        elif not internal and has:
+            lines = [line for i, line in enumerate(lines)
+                     if not (a <= i <= b and INTERNAL_INCLUDE in line)]
+    return "\n".join(lines) + "\n"
+
+
+def _write_nginx_conf(conf: str) -> dict:
+    import io, tarfile
+    container = dc().containers.get(NGINX_CONTAINER)
+    data = conf.encode("utf-8")
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as tar:
+        info = tarfile.TarInfo("rui-default.conf")
+        info.size = len(data)
+        tar.addfile(info, io.BytesIO(data))
+    container.put_archive("/tmp", buf.getvalue())
+    cmd = (
+        "set -e; cp {p} /tmp/rui-default.prev; cat /tmp/rui-default.conf > {p}; "
+        "if nginx -t 2>/tmp/rui-nginx-test.log; then nginx -s reload; echo TEST_OK; "
+        "else cat /tmp/rui-nginx-test.log; cat /tmp/rui-default.prev > {p}; nginx -s reload; "
+        "echo TEST_FAILED; exit 3; fi"
+    ).format(p=NGINX_CONF_PATH)
+    code, out = _nginx_exec(cmd)
+    return {"ok": code == 0, "output": out.strip()[-2000:]}
+
+
+@app.get("/api/access")
+async def api_access(request: Request):
+    user, groups = await _identity(request)
+    conf = await asyncio.to_thread(_read_nginx_conf)
+    sites = await asyncio.to_thread(parse_access_sites, conf)
+    return {"admin": _is_admin(user, groups), "user": user or "", "sites": sites}
+
+
+@app.post("/api/access")
+async def api_access_set(request: Request):
+    user, groups = await _identity(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="unauthenticated")
+    if not _is_admin(user, groups):
+        raise HTTPException(status_code=403, detail="admins only")
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="bad JSON")
+    host = str(payload.get("host") or "").strip().lower()
+    internal = bool(payload.get("internal"))
+    conf = await asyncio.to_thread(_read_nginx_conf)
+    if host not in {s["host"] for s in parse_access_sites(conf)}:
+        raise HTTPException(status_code=404, detail="unknown site")
+    new_conf = _set_host_internal(conf, host, internal)
+    if new_conf is None or new_conf == conf:
+        return {"ok": True, "changed": False, "host": host, "internal": internal}
+    try:
+        os.makedirs(ACCESS_BACKUP_DIR, exist_ok=True)
+        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+        with open(os.path.join(ACCESS_BACKUP_DIR, f"default.conf.{stamp}"), "w") as fh:
+            fh.write(conf)
+    except Exception as exc:
+        log.warning("access backup failed: %s", exc)
+    result = await asyncio.to_thread(_write_nginx_conf, new_conf)
+    log.info("access toggle host=%s internal=%s by=%s ok=%s", host, internal, user, result["ok"])
+    if not result["ok"]:
+        raise HTTPException(status_code=400, detail=result["output"] or "nginx rejected the config")
+    return {"ok": True, "changed": True, "host": host, "internal": internal, "output": result["output"]}
 
 
 @app.api_route("/status", methods=["GET", "HEAD"], response_class=HTMLResponse)
@@ -3262,6 +3690,40 @@ def _audit(actor: str, target: str, action: str, detail: str = "", result: str =
         )
     except Exception as exc:
         log.warning("audit write failed: %s", exc)
+
+
+async def _sso_identity(request: Request) -> tuple:
+    """Resolve the caller from the Authelia session cookie.
+
+    Hosts such as internal and goto do not forward Remote-User headers, so the
+    portal admin checks read the SSO session instead.
+    """
+    if _http is None:
+        return "", ""
+    host = request.headers.get("host") or "internal.rohan.run.place"
+    forwarded = {
+        "Cookie": request.headers.get("cookie", ""),
+        "X-Original-URL": f"https://{host}/",
+        "X-Original-Method": "GET",
+        "X-Forwarded-Host": host,
+    }
+    try:
+        resp = await _http.get(
+            f"{AUTHELIA_URL}/api/authz/auth-request", headers=forwarded, timeout=10
+        )
+    except Exception as exc:
+        log.warning("authelia identity check failed: %s", exc)
+        return "", ""
+    if resp.status_code != 200:
+        return "", ""
+    return sanitize(resp.headers.get("remote-user", "")), resp.headers.get("remote-groups", "")
+
+
+async def _identity(request: Request) -> tuple:
+    user, groups = request_identity(request)
+    if user:
+        return user, groups
+    return await _sso_identity(request)
 
 
 def request_identity(request: Request) -> tuple:
@@ -3956,6 +4418,8 @@ OFFBOARDING_HTML = r"""<!doctype html>
 <link rel="icon" type="image/svg+xml" href="/portal/icons/firewall.svg">
 <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=3">
 <script src="https://ui.rohan.run.place/run-ui.js?v=3" defer></script>
+<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
+<script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--rui-bg, #f8fafc); color: var(--rui-text, #0f172a); font-size: 13px; }
@@ -4109,7 +4573,10 @@ OFFBOARDING_HTML = r"""<!doctype html>
                   <th>Actions</th>
                 </tr>
               </thead>
-              <tbody id="users"></tbody>
+              <tbody id="users">
+                <tr aria-hidden="true"><td><div class="rui-skel" style="width:140px"></div></td><td><div class="rui-skel" style="width:90px"></div></td><td><div class="rui-skel" style="width:70px"></div></td><td><div class="rui-skel" style="width:60px"></div></td><td><div class="rui-skel" style="width:110px"></div></td><td><div class="rui-skel" style="width:120px"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel" style="width:120px"></div></td><td><div class="rui-skel" style="width:80px"></div></td><td><div class="rui-skel" style="width:70px"></div></td><td><div class="rui-skel" style="width:60px"></div></td><td><div class="rui-skel" style="width:100px"></div></td><td><div class="rui-skel" style="width:120px"></div></td></tr>
+              </tbody>
             </table>
           </div>
           <div class="rui-pagination" id="usersPager" style="padding:10px 14px"></div>
@@ -4137,7 +4604,10 @@ OFFBOARDING_HTML = r"""<!doctype html>
           <div class="rui-table-wrap">
             <table class="rui-table">
               <thead><tr><th>When</th><th>Actor</th><th>Target</th><th>Action</th><th>Detail</th></tr></thead>
-              <tbody id="audit"></tbody>
+              <tbody id="audit">
+                <tr aria-hidden="true"><td><div class="rui-skel" style="width:160px"></div></td><td><div class="rui-skel" style="width:90px"></div></td><td><div class="rui-skel" style="width:110px"></div></td><td><div class="rui-skel rui-skel-pill" style="height:20px;width:90px"></div></td><td><div class="rui-skel" style="width:220px"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel" style="width:150px"></div></td><td><div class="rui-skel" style="width:80px"></div></td><td><div class="rui-skel" style="width:100px"></div></td><td><div class="rui-skel rui-skel-pill" style="height:20px;width:90px"></div></td><td><div class="rui-skel" style="width:200px"></div></td></tr>
+              </tbody>
             </table>
           </div>
         </section>
@@ -5833,6 +6303,8 @@ def _docs_page(
   <title>{html.escape(title)} — Firm Docs</title>
   {assets}
   <script src="https://ui.rohan.run.place/run-ui.js?v=3" defer></script>
+<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
+<script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
 </head>
 <body>
   <header class="docs-navbar">
@@ -6474,6 +6946,8 @@ def _render_whoami_html(data: dict) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WhoAmI · {html.escape(display_name)}</title>
   <style>{css}</style>
+  <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
+  <script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
   <style>
     .mode-switch {{
       display: inline-flex;
