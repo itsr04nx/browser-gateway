@@ -1605,8 +1605,9 @@ PORTAL_HTML = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Firm Portal & Cloud Browser</title>
-<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=3">
-<script src="https://ui.rohan.run.place/run-ui.js?v=3" defer></script>
+<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=20261221_global">
+  <script>(function(){try{var c=document.cookie,s=c.indexOf("rui_theme=dark")!==-1?"dark":c.indexOf("rui_theme=light")!==-1?"light":localStorage.getItem("rui-theme"),t=(s==="dark"||s==="light")?s:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<script src="https://ui.rohan.run.place/run-ui.js?v=20261221_global" defer></script>
 <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
 <script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
 <style>
@@ -2076,8 +2077,9 @@ STATUS_HTML = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>System Status | Rohan Run Place</title>
-<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=3">
-<script src="https://ui.rohan.run.place/run-ui.js?v=3" defer></script>
+<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=20261221_global">
+  <script>(function(){try{var c=document.cookie,s=c.indexOf("rui_theme=dark")!==-1?"dark":c.indexOf("rui_theme=light")!==-1?"light":localStorage.getItem("rui-theme"),t=(s==="dark"||s==="light")?s:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<script src="https://ui.rohan.run.place/run-ui.js?v=20261221_global" defer></script>
 <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
 <script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2651,12 +2653,13 @@ GOTOS_HTML = """<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>In-House DNS &amp; Gotos — rohan.run.place</title>
 <link rel="icon" href="https://ui.rohan.run.place/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=20261221_matte">
+<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=20261221_global">
 <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
 <script>
 (function(){
   try {
-    var s = localStorage.getItem('rui-theme');
+    var _c = document.cookie;
+    var s = _c.indexOf('rui_theme=dark') !== -1 ? 'dark' : _c.indexOf('rui_theme=light') !== -1 ? 'light' : localStorage.getItem('rui-theme');
     var t = (s === 'dark' || s === 'light')
       ? s
       : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -2664,7 +2667,7 @@ GOTOS_HTML = """<!doctype html>
   } catch (e) {}
 })();
 </script>
-<script src="https://ui.rohan.run.place/run-ui.js?v=20261221_matte" defer></script>
+<script src="https://ui.rohan.run.place/run-ui.js?v=20261221_global" defer></script>
 <script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
 <style>
   /* Compact High-Density Override — strictly consumes RunUI v1.1 --rui-* tokens */
@@ -5011,8 +5014,9 @@ OFFBOARDING_HTML = r"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>User Administration · Rohan Run Place</title>
 <link rel="icon" type="image/svg+xml" href="/portal/icons/firewall.svg">
-<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=3">
-<script src="https://ui.rohan.run.place/run-ui.js?v=3" defer></script>
+<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=20261221_global">
+  <script>(function(){try{var c=document.cookie,s=c.indexOf("rui_theme=dark")!==-1?"dark":c.indexOf("rui_theme=light")!==-1?"light":localStorage.getItem("rui-theme"),t=(s==="dark"||s==="light")?s:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<script src="https://ui.rohan.run.place/run-ui.js?v=20261221_global" defer></script>
 <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
 <script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
 <style>
@@ -6881,7 +6885,7 @@ def _docs_page(
 ) -> str:
     css = _load_runui_css()
     assets = (
-        f"<style>{css}</style>" if css else '<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=3">'
+        f"<style>{css}</style>" if css else '<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=20261221_global">'
     ) + _DOCS_EXTRA_CSS
     sidebar_html = _docs_sidebar_tree(current_rel)
     cur_norm = (current_rel or "").strip("/")
@@ -6897,7 +6901,7 @@ def _docs_page(
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(title)} — Firm Docs</title>
   {assets}
-  <script src="https://ui.rohan.run.place/run-ui.js?v=3" defer></script>
+  <script src="https://ui.rohan.run.place/run-ui.js?v=20261221_global" defer></script>
 <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
 <script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
 </head>
