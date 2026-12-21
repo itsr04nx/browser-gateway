@@ -2651,162 +2651,87 @@ GOTOS_HTML = """<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>In-House DNS &amp; Gotos — rohan.run.place</title>
 <link rel="icon" href="https://ui.rohan.run.place/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=3">
-<script src="https://ui.rohan.run.place/run-ui.js?v=3" defer></script>
+<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=20261221_matte">
 <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
-<script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
 <script>
 (function(){
   try {
-    var saved = localStorage.getItem('rui-theme');
-    var theme = (saved === 'dark' || saved === 'light')
-      ? saved
+    var s = localStorage.getItem('rui-theme');
+    var t = (s === 'dark' || s === 'light')
+      ? s
       : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-theme', t);
   } catch (e) {}
 })();
 </script>
+<script src="https://ui.rohan.run.place/run-ui.js?v=20261221_matte" defer></script>
+<script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
 <style>
-  :root,
-  html[data-theme="light"] {
-    color-scheme: light;
-    --rui-font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --rui-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    --rui-bg: #f8fafc;
-    --rui-surface: #ffffff;
-    --rui-surface-subtle: #f1f5f9;
-    --rui-surface-hover: #f1f5f9;
-    --rui-primary: #2563eb;
-    --rui-primary-hover: #1d4ed8;
-    --rui-primary-soft: #eff6ff;
-    --rui-primary-border: #bfdbfe;
-    --rui-primary-ring: rgba(37, 99, 235, 0.16);
-    --rui-text: #0f172a;
-    --rui-text-secondary: #475569;
-    --rui-text-muted: #64748b;
-    --rui-text-subtle: #94a3b8;
-    --rui-border: #e2e8f0;
-    --rui-border-hover: #cbd5e1;
-    --rui-success: #15803d;
-    --rui-success-bg: #dcfce7;
-    --rui-success-border: #bbf7d0;
-    --rui-danger: #dc2626;
-    --rui-danger-bg: #fee2e2;
-    --rui-danger-border: #fecaca;
-    --rui-warning: #b45309;
-    --rui-warning-bg: #fef3c7;
-    --rui-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.05);
-    --rui-shadow-md: 0 12px 32px -8px rgba(15, 23, 42, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
-    --rui-backdrop: rgba(15, 23, 42, 0.45);
-    --rui-code-bg: #f1f5f9;
-  }
-
-  html[data-theme="dark"] {
-    color-scheme: dark;
-    --rui-bg: #0b1120;
-    --rui-surface: #111827;
-    --rui-surface-subtle: #1e293b;
-    --rui-surface-hover: #1e293b;
-    --rui-primary: #3b82f6;
-    --rui-primary-hover: #60a5fa;
-    --rui-primary-soft: rgba(59, 130, 246, 0.16);
-    --rui-primary-border: rgba(96, 165, 250, 0.35);
-    --rui-primary-ring: rgba(59, 130, 246, 0.25);
-    --rui-text: #f1f5f9;
-    --rui-text-secondary: #cbd5e1;
-    --rui-text-muted: #94a3b8;
-    --rui-text-subtle: #64748b;
-    --rui-border: #1e293b;
-    --rui-border-hover: #334155;
-    --rui-success: #4ade80;
-    --rui-success-bg: rgba(34, 197, 94, 0.14);
-    --rui-success-border: rgba(74, 222, 128, 0.3);
-    --rui-danger: #f87171;
-    --rui-danger-bg: rgba(239, 68, 68, 0.14);
-    --rui-danger-border: rgba(248, 113, 113, 0.32);
-    --rui-warning: #fbbf24;
-    --rui-warning-bg: rgba(245, 158, 11, 0.14);
-    --rui-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --rui-shadow-md: 0 20px 44px -10px rgba(0, 0, 0, 0.65);
-    --rui-backdrop: rgba(2, 6, 23, 0.72);
-    --rui-code-bg: #0f172a;
-  }
-
-  *, *::before, *::after { box-sizing: border-box; }
-
-  html, body {
+  /* Compact High-Density Override — strictly consumes RunUI v1.1 --rui-* tokens */
+  body {
     margin: 0;
-    padding: 0;
-    min-height: 100%;
-    font-family: var(--rui-font-sans);
-    font-size: 14px;
-    line-height: 1.5;
-    background-color: var(--rui-bg);
+    background: var(--rui-bg);
     color: var(--rui-text);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    font-family: var(--rui-font-sans);
+    font-size: 13px;
+    line-height: 1.4;
   }
 
-  /* RunUI Sticky Top Navbar */
+  /* Slim 48px Sticky Navbar */
   .goto-nav {
     position: sticky;
     top: 0;
-    z-index: 50;
+    z-index: 60;
+    height: 48px;
+    padding: 0 20px;
     background: var(--rui-surface);
     border-bottom: 1px solid var(--rui-border);
-    padding: 12px 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
   }
   .goto-brand {
     display: flex;
     align-items: center;
-    gap: 12px;
-    text-decoration: none;
+    gap: 9px;
     color: var(--rui-text);
+    text-decoration: none;
     min-width: 0;
   }
   .goto-brand-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
     background: var(--rui-primary);
     color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 2px 8px var(--rui-primary-ring);
   }
   .goto-brand-title {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: -0.015em;
-    line-height: 1.2;
     color: var(--rui-text);
     white-space: nowrap;
   }
   .goto-brand-sub {
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--rui-text-muted);
     font-family: var(--rui-font-mono);
-    line-height: 1.2;
+    white-space: nowrap;
   }
   .nav-right {
     display: flex;
     align-items: center;
-    gap: 10px;
-    flex-wrap: nowrap;
+    gap: 6px;
   }
   .nav-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 6px 10px;
-    border-radius: 7px;
-    font-size: 13px;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
     font-weight: 500;
     color: var(--rui-text-secondary);
     text-decoration: none;
@@ -2817,12 +2742,103 @@ GOTOS_HTML = """<!doctype html>
     background: var(--rui-surface-subtle);
     color: var(--rui-text);
   }
-  .theme-toggle {
+  .rui-user-badge {
+    padding: 2px 9px 2px 3px;
+    background: var(--rui-surface-subtle);
+    border: 1px solid var(--rui-border);
+    border-radius: 9999px;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    border-radius: 8px;
+    gap: 7px;
+    text-decoration: none;
+    color: var(--rui-text);
+  }
+  .rui-user-badge:hover { border-color: var(--rui-border-hover); }
+  .rui-avatar-img { width: 24px; height: 24px; border-radius: 9999px; object-fit: cover; border: 1px solid var(--rui-primary-border); }
+  .rui-user-name { font-size: 12px; font-weight: 600; color: var(--rui-text); line-height: 1.1; }
+  .rui-user-role { font-size: 10px; color: var(--rui-text-muted); line-height: 1.1; }
+
+  /* Wide High-Density Shell */
+  .goto-main {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 12px 20px 28px;
+  }
+
+  /* Row 1: Title + Inline KPI Pills + Add CTA */
+  .top-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .top-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--rui-text);
+    white-space: nowrap;
+  }
+  .kpi-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 9999px;
+    background: var(--rui-surface);
+    border: 1px solid var(--rui-border);
+    font-size: 11.5px;
+    color: var(--rui-text-secondary);
+    white-space: nowrap;
+  }
+  .kpi-pill code {
+    font-family: var(--rui-font-mono);
+    font-size: 11px;
+    color: var(--rui-text);
+  }
+  .kpi-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--rui-success);
+    flex-shrink: 0;
+  }
+  .kpi-dot-info { background: var(--rui-primary); }
+
+  .btn-primary-sm {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: var(--rui-primary);
+    color: #ffffff;
+    font-family: var(--rui-font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: background 120ms ease;
+  }
+  .btn-primary-sm:hover { background: var(--rui-primary-hover); }
+
+  .btn-secondary-sm {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 7px;
     border: 1px solid var(--rui-border);
     background: var(--rui-surface);
     color: var(--rui-text-secondary);
@@ -2830,273 +2846,163 @@ GOTOS_HTML = """<!doctype html>
     font-size: 12.5px;
     font-weight: 500;
     cursor: pointer;
-    white-space: nowrap;
-    transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
-  }
-  .theme-toggle:hover {
-    border-color: var(--rui-border-hover);
-    background: var(--rui-surface-subtle);
-    color: var(--rui-text);
-  }
-  .rui-user-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--rui-surface-subtle);
-    border: 1px solid var(--rui-border);
-    padding: 3px 10px 3px 4px;
-    border-radius: 9999px;
-    text-decoration: none;
-    color: var(--rui-text);
-    transition: border-color 120ms ease;
-  }
-  .rui-user-badge:hover { border-color: var(--rui-border-hover); }
-  .rui-user-name { font-size: 12.5px; font-weight: 600; color: var(--rui-text); line-height: 1.15; }
-  .rui-user-role { font-size: 10.5px; color: var(--rui-text-muted); line-height: 1.15; }
-  .rui-avatar-img {
-    width: 26px;
-    height: 26px;
-    border-radius: 9999px;
-    object-fit: cover;
-    border: 1px solid var(--rui-primary-border);
-    background: var(--rui-primary);
-  }
-
-  /* Main Layout */
-  main {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 28px 24px 48px;
-  }
-
-  .page-head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 22px;
-    flex-wrap: wrap;
-  }
-  .page-head h1 {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    color: var(--rui-text);
-  }
-  .page-head p {
-    margin: 4px 0 0;
-    font-size: 13.5px;
-    color: var(--rui-text-muted);
-  }
-
-  /* Status KPI Row */
-  .status-row {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 22px;
-  }
-  .status-card {
-    background: var(--rui-surface);
-    border: 1px solid var(--rui-border);
-    border-radius: 10px;
-    padding: 15px 18px;
-    box-shadow: var(--rui-shadow-sm);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .status-label {
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--rui-text-muted);
-  }
-  .status-val {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--rui-text);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .status-mono { font-family: var(--rui-font-mono); font-size: 14px; }
-  .status-pill {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 9999px;
     white-space: nowrap;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
   }
-  .pill-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 9999px;
-    background: currentColor;
-  }
-  .pill-green {
-    background: var(--rui-success-bg);
-    color: var(--rui-success);
-    border: 1px solid var(--rui-success-border);
-  }
-  .pill-info {
-    background: var(--rui-primary-soft);
-    color: var(--rui-primary);
-    border: 1px solid var(--rui-primary-border);
+  .btn-secondary-sm:hover {
+    background: var(--rui-surface-subtle);
+    border-color: var(--rui-border-hover);
+    color: var(--rui-text);
   }
 
-  /* Toolbar */
-  .toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-  }
-  .search-box {
+  /* Row 2: Unified Search + Inline Filter Pills + Inline DNS Tester */
+  .ctrl-bar {
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
+    padding: 7px 10px;
     background: var(--rui-surface);
     border: 1px solid var(--rui-border);
-    border-radius: 8px;
-    padding: 0 12px;
-    height: 38px;
-    width: 340px;
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+  }
+  .search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 9px;
+    width: 260px;
     max-width: 100%;
+    background: var(--rui-code-bg);
+    border: 1px solid var(--rui-border);
+    border-radius: 6px;
     color: var(--rui-text-subtle);
+    flex-shrink: 0;
     transition: border-color 120ms ease, box-shadow 120ms ease;
   }
-  .search-box:focus-within {
+  .search-wrap:focus-within {
     border-color: var(--rui-primary);
-    box-shadow: 0 0 0 3px var(--rui-primary-ring);
+    box-shadow: 0 0 0 2px var(--rui-primary-ring);
     color: var(--rui-primary);
   }
-  .search-box input {
-    background: transparent;
-    border: none;
-    color: var(--rui-text);
+  .search-wrap input {
+    border: 0;
     outline: none;
+    background: transparent;
+    color: var(--rui-text);
     font-family: var(--rui-font-sans);
-    font-size: 13.5px;
+    font-size: 12.5px;
     width: 100%;
   }
-  .search-box input::placeholder { color: var(--rui-text-subtle); }
-  .kbd-hint {
+  .search-wrap input::placeholder { color: var(--rui-text-subtle); }
+  .kbd {
     font-family: var(--rui-font-mono);
-    font-size: 11px;
-    padding: 1px 6px;
-    border-radius: 4px;
+    font-size: 10px;
+    padding: 0 4px;
+    border-radius: 3px;
     border: 1px solid var(--rui-border);
     color: var(--rui-text-subtle);
-    background: var(--rui-surface-subtle);
+    background: var(--rui-surface);
   }
 
   .filter-pills {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     flex-wrap: wrap;
-    margin-bottom: 14px;
+    flex: 1;
+    min-width: 160px;
   }
   .cat-pill {
-    font-family: var(--rui-font-sans);
-    font-size: 12px;
-    font-weight: 500;
-    padding: 4px 11px;
+    height: 24px;
+    padding: 0 8px;
     border-radius: 9999px;
     border: 1px solid var(--rui-border);
-    background: var(--rui-surface);
-    color: var(--rui-text-secondary);
+    background: transparent;
+    color: var(--rui-text-muted);
+    font-family: var(--rui-font-sans);
+    font-size: 11.5px;
+    font-weight: 500;
     cursor: pointer;
-    transition: all 120ms ease;
+    white-space: nowrap;
+    transition: all 100ms ease;
   }
   .cat-pill:hover {
-    border-color: var(--rui-border-hover);
     color: var(--rui-text);
+    border-color: var(--rui-border-hover);
     background: var(--rui-surface-subtle);
   }
   .cat-pill.active {
-    background: var(--rui-primary);
-    border-color: var(--rui-primary);
-    color: #ffffff;
-  }
-  .count-meta {
-    margin-left: auto;
-    font-size: 12.5px;
-    color: var(--rui-text-muted);
-    font-weight: 500;
+    background: var(--rui-primary-soft);
+    border-color: var(--rui-primary-border);
+    color: var(--rui-primary);
+    font-weight: 600;
   }
 
-  /* Buttons */
-  .btn-primary {
-    background: var(--rui-primary);
-    color: #ffffff;
-    border: 1px solid transparent;
-    padding: 0 15px;
-    height: 38px;
-    border-radius: 8px;
-    font-family: var(--rui-font-sans);
-    font-size: 13.5px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
+  .dns-inline {
+    display: flex;
     align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
-    transition: background 120ms ease, box-shadow 120ms ease;
+    gap: 5px;
+    margin-left: auto;
+    flex-shrink: 0;
   }
-  .btn-primary:hover { background: var(--rui-primary-hover); }
-  .btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--rui-primary-ring); }
-
-  .btn-secondary {
-    background: var(--rui-surface);
+  .dns-inline input {
+    height: 30px;
+    width: 155px;
+    padding: 0 8px;
+    background: var(--rui-code-bg);
     border: 1px solid var(--rui-border);
-    color: var(--rui-text-secondary);
-    padding: 0 14px;
-    height: 36px;
-    border-radius: 8px;
-    font-family: var(--rui-font-sans);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
-  }
-  .btn-secondary:hover {
-    background: var(--rui-surface-subtle);
-    border-color: var(--rui-border-hover);
+    border-radius: 6px;
     color: var(--rui-text);
+    font-family: var(--rui-font-mono);
+    font-size: 11.5px;
+    outline: none;
+  }
+  .dns-inline input::placeholder { color: var(--rui-text-subtle); }
+  .dns-inline input:focus {
+    border-color: var(--rui-primary);
+    box-shadow: 0 0 0 2px var(--rui-primary-ring);
   }
 
-  /* Table */
-  .table-container {
+  #testResult {
+    display: none;
+    padding: 6px 12px;
+    background: var(--rui-code-bg);
+    border-left: 1px solid var(--rui-border);
+    border-right: 1px solid var(--rui-border);
+    border-top: 1px solid var(--rui-border);
+    font-family: var(--rui-font-mono);
+    font-size: 11.5px;
+    color: var(--rui-text);
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #testResult.show { display: flex; }
+
+  /* Dense Data Table */
+  .table-wrap {
     background: var(--rui-surface);
     border: 1px solid var(--rui-border);
-    border-radius: 10px;
+    border-radius: 0 0 10px 10px;
     overflow: hidden;
-    box-shadow: var(--rui-shadow-sm);
   }
   .table-scroll { width: 100%; overflow-x: auto; }
   table {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
-    font-size: 13.5px;
-    min-width: 680px;
+    min-width: 720px;
   }
   thead th {
     background: var(--rui-surface-subtle);
-    padding: 11px 16px;
-    font-size: 11px;
+    padding: 7px 12px;
+    font-size: 10.5px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -3105,146 +3011,104 @@ GOTOS_HTML = """<!doctype html>
     white-space: nowrap;
   }
   tbody td {
-    padding: 12px 16px;
+    padding: 6px 12px;
     border-bottom: 1px solid var(--rui-border);
     vertical-align: middle;
     color: var(--rui-text);
+    font-size: 12.5px;
   }
   tbody tr:last-child td { border-bottom: none; }
   tbody tr:hover td { background: var(--rui-surface-hover); }
 
   .goto-chip {
+    display: inline-flex;
+    align-items: center;
     font-family: var(--rui-font-mono);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--rui-primary);
     background: var(--rui-primary-soft);
-    padding: 3px 9px;
-    border-radius: 6px;
     border: 1px solid var(--rui-primary-border);
+    padding: 2px 7px;
+    border-radius: 5px;
     text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
     white-space: nowrap;
-    transition: background 120ms ease, border-color 120ms ease;
+    transition: all 100ms ease;
   }
   .goto-chip:hover {
     background: var(--rui-primary);
     border-color: var(--rui-primary);
     color: #ffffff;
   }
-  .svc-title { font-weight: 600; color: var(--rui-text); line-height: 1.3; }
-  .svc-desc { font-size: 12px; color: var(--rui-text-muted); margin-top: 2px; line-height: 1.35; }
+  .svc-cell { max-width: 340px; }
+  .svc-line { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+  .svc-title { font-weight: 600; color: var(--rui-text); white-space: nowrap; }
+  .svc-desc {
+    font-size: 11.5px;
+    color: var(--rui-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
   .target-link {
     font-family: var(--rui-font-mono);
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--rui-text-secondary);
     text-decoration: none;
-    word-break: break-all;
-    max-width: 340px;
-    display: inline-block;
+    display: block;
+    max-width: 380px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .target-link:hover { color: var(--rui-primary); text-decoration: underline; }
   .cat-badge {
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 2px 9px;
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 1px 7px;
     border-radius: 9999px;
     background: var(--rui-surface-subtle);
     color: var(--rui-text-secondary);
     border: 1px solid var(--rui-border);
     white-space: nowrap;
-    display: inline-block;
-  }
-  .actions-cell { white-space: nowrap; text-align: right; }
-  .actions-wrap { display: inline-flex; align-items: center; gap: 6px; }
-  .btn-row {
-    background: var(--rui-surface);
-    border: 1px solid var(--rui-border);
-    color: var(--rui-text-secondary);
-    padding: 4px 9px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-family: var(--rui-font-sans);
-    font-size: 12px;
-    font-weight: 500;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    transition: all 120ms ease;
-  }
-  .btn-row:hover {
-    color: var(--rui-primary);
-    border-color: var(--rui-primary-border);
-    background: var(--rui-primary-soft);
-  }
-  .btn-row.copied {
-    color: var(--rui-success);
-    border-color: var(--rui-success-border);
-    background: var(--rui-success-bg);
-  }
-  .btn-row.btn-del:hover {
-    color: var(--rui-danger);
-    border-color: var(--rui-danger-border);
-    background: var(--rui-danger-bg);
   }
 
-  /* DNS Tester */
-  .tester-box {
-    margin-top: 22px;
-    background: var(--rui-surface);
-    border: 1px solid var(--rui-border);
-    border-radius: 10px;
-    padding: 18px 20px;
-    box-shadow: var(--rui-shadow-sm);
+  /* Icon-First Actions (RunUI Standard) */
+  .actions-cell { text-align: right; white-space: nowrap; width: 1%; }
+  .icon-actions { display: inline-flex; align-items: center; gap: 2px; }
+  .ico-btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--rui-text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: background 100ms ease, color 100ms ease;
   }
-  .tester-head {
+  .ico-btn:hover {
+    background: var(--rui-surface-subtle);
+    color: var(--rui-text);
+  }
+  .ico-btn.copied { color: var(--rui-success); background: var(--rui-success-bg); }
+  .ico-btn.del:hover { color: var(--rui-danger); background: var(--rui-danger-bg); }
+
+  .table-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-  }
-  .tester-box h4 {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--rui-text);
-  }
-  .tester-sub { font-size: 12px; color: var(--rui-text-muted); }
-  .tester-form { display: flex; gap: 8px; flex-wrap: wrap; }
-  .tester-form input {
-    background: var(--rui-bg);
-    border: 1px solid var(--rui-border);
-    border-radius: 8px;
-    padding: 0 12px;
-    height: 38px;
-    color: var(--rui-text);
-    font-family: var(--rui-font-mono);
-    font-size: 13px;
-    width: 300px;
-    max-width: 100%;
-    outline: none;
-    transition: border-color 120ms ease, box-shadow 120ms ease;
-  }
-  .tester-form input::placeholder { color: var(--rui-text-subtle); }
-  .tester-form input:focus {
-    border-color: var(--rui-primary);
-    box-shadow: 0 0 0 3px var(--rui-primary-ring);
-  }
-  #testResult {
-    margin-top: 12px;
-    font-family: var(--rui-font-mono);
-    font-size: 12.5px;
-    padding: 10px 13px;
-    background: var(--rui-code-bg);
-    border: 1px solid var(--rui-border);
-    border-radius: 8px;
-    color: var(--rui-text);
-    display: none;
+    padding: 6px 12px;
+    font-size: 11.5px;
+    color: var(--rui-text-muted);
+    background: var(--rui-surface-subtle);
+    border-top: 1px solid var(--rui-border);
   }
 
   /* Modal */
@@ -3265,113 +3129,83 @@ GOTOS_HTML = """<!doctype html>
     border: 1px solid var(--rui-border);
     border-radius: 12px;
     width: 100%;
-    max-width: 480px;
-    padding: 22px 24px;
+    max-width: 460px;
+    padding: 18px 20px;
     box-shadow: var(--rui-shadow-md);
   }
   .modal-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
-  .modal h3 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--rui-text);
-  }
-  .modal-close {
-    width: 30px;
-    height: 30px;
-    border-radius: 6px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--rui-text-muted);
-    font-size: 18px;
-    line-height: 1;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .modal-close:hover { background: var(--rui-surface-subtle); color: var(--rui-text); }
-  .form-group { margin-bottom: 13px; }
+  .modal h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--rui-text); }
+  .form-group { margin-bottom: 11px; }
   .form-group label {
     display: block;
-    font-size: 12.5px;
+    font-size: 12px;
     color: var(--rui-text-secondary);
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     font-weight: 600;
   }
   .form-group input,
   .form-group select {
     width: 100%;
-    height: 38px;
-    background: var(--rui-bg);
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 7px;
     border: 1px solid var(--rui-border);
-    border-radius: 8px;
-    padding: 0 11px;
+    background: var(--rui-code-bg);
     color: var(--rui-text);
     font-family: var(--rui-font-sans);
-    font-size: 13.5px;
+    font-size: 13px;
     outline: none;
-    transition: border-color 120ms ease, box-shadow 120ms ease;
   }
   .form-group input::placeholder { color: var(--rui-text-subtle); }
   .form-group input:focus,
   .form-group select:focus {
     border-color: var(--rui-primary);
-    box-shadow: 0 0 0 3px var(--rui-primary-ring);
+    box-shadow: 0 0 0 2px var(--rui-primary-ring);
   }
   .modal-actions {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    margin-top: 18px;
-    padding-top: 14px;
+    margin-top: 14px;
+    padding-top: 12px;
     border-top: 1px solid var(--rui-border);
   }
 
   /* Toast */
-  .rui-toast {
+  .goto-toast {
     position: fixed;
-    bottom: 20px;
-    right: 20px;
+    bottom: 16px;
+    right: 16px;
     z-index: 200;
     background: var(--rui-surface);
     color: var(--rui-text);
     border: 1px solid var(--rui-border);
-    border-radius: 9px;
-    padding: 10px 14px;
-    font-size: 13px;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 12.5px;
     font-weight: 500;
     box-shadow: var(--rui-shadow-md);
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
     pointer-events: none;
-    transition: opacity 160ms ease, transform 160ms ease;
+    transition: opacity 150ms ease, transform 150ms ease;
   }
-  .rui-toast.show { opacity: 1; transform: translateY(0); }
-  .rui-toast.ok { border-color: var(--rui-success-border); color: var(--rui-success); }
-  .rui-toast.err { border-color: var(--rui-danger-border); color: var(--rui-danger); }
+  .goto-toast.show { opacity: 1; transform: translateY(0); }
+  .goto-toast.ok { border-color: var(--rui-success-border); color: var(--rui-success); }
+  .goto-toast.err { border-color: var(--rui-danger-border); color: var(--rui-danger); }
 
-  /* Skeleton override for dark parity */
-  .rui-skel {
-    background: linear-gradient(90deg, var(--rui-surface-subtle) 25%, var(--rui-border) 50%, var(--rui-surface-subtle) 75%);
-    background-size: 200% 100%;
-    height: 14px;
-    border-radius: 6px;
-  }
-
-  @media (max-width: 820px) {
-    .status-row { grid-template-columns: 1fr; }
-    .goto-nav { padding: 10px 14px; }
-    .nav-link.hide-sm { display: none; }
-    main { padding: 20px 14px 36px; }
-    .search-box { width: 100%; }
-    .count-meta { margin-left: 0; width: 100%; }
-    .tester-form input { width: 100%; }
+  @media (max-width: 900px) {
+    .goto-nav { padding: 0 12px; }
+    .nav-link.hide-sm, .goto-brand-sub { display: none; }
+    .goto-main { padding: 10px 12px 24px; }
+    .search-wrap { width: 100%; }
+    .dns-inline { margin-left: 0; width: 100%; }
+    .dns-inline input { flex: 1; width: auto; }
   }
 </style>
 </head>
@@ -3379,20 +3213,19 @@ GOTOS_HTML = """<!doctype html>
 <header class="goto-nav">
   <a class="goto-brand" href="/">
     <span class="goto-brand-icon" aria-hidden="true">
-      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
     </span>
-    <div>
-      <div class="goto-brand-title">In-House DNS &amp; Gotos</div>
-      <div class="goto-brand-sub">goto.rohan.run.place</div>
-    </div>
+    <span class="goto-brand-title">In-House DNS &amp; Gotos</span>
+    <span class="goto-brand-sub">goto.rohan.run.place</span>
   </a>
   <div class="nav-right">
     <a class="nav-link hide-sm" href="https://myapps.rohan.run.place/">MyApps</a>
     <a class="nav-link hide-sm" href="https://internal.rohan.run.place/docs">Docs</a>
-    <a class="nav-link hide-sm" href="https://auth.rohan.run.place/">SSO Portal</a>
-    <button type="button" class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Switch light / dark theme">
-      <svg id="themeIcon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"></svg>
-      <span id="themeLabel">Dark</span>
+    <a class="nav-link hide-sm" href="https://repo.rohan.run.place/">Repos</a>
+    <a class="nav-link hide-sm" href="https://auth.rohan.run.place/">SSO</a>
+    <button type="button" class="rui-theme-toggle" data-rui-theme-toggle aria-label="Toggle theme">
+      <svg data-rui-theme-icon width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"></svg>
+      <span data-rui-theme-label>Dark</span>
     </button>
     <a class="rui-user-badge" href="https://auth.rohan.run.place/whoami" data-rui-user-badge>
       <img class="rui-avatar-img" src="https://auth.rohan.run.place/whoami/avatar" alt="__USER__">
@@ -3404,86 +3237,57 @@ GOTOS_HTML = """<!doctype html>
   </div>
 </header>
 
-<main>
-  <div class="page-head">
-    <div>
-      <h1>Shortlinks &amp; Internal DNS</h1>
-      <p>Firm-wide go-links resolved automatically across workspaces, browsers, and internal hosts.</p>
+<main class="goto-main">
+  <div class="top-strip">
+    <div class="top-left">
+      <h1 class="top-title">Shortlinks &amp; Internal DNS</h1>
+      <span class="kpi-pill" title="In-house DNS resolver (UDP/TCP)"><span class="kpi-dot"></span>DNS <code>172.30.0.4:53</code></span>
+      <span class="kpi-pill" title="Automatic IP authentication across workspaces"><span class="kpi-dot"></span>SSO IP Auth</span>
+      <span class="kpi-pill" title="Upstream DNS forwarders"><span class="kpi-dot kpi-dot-info"></span>Upstreams <code>1.1.1.1, 8.8.8.8</code></span>
     </div>
-    <button class="btn-primary" type="button" onclick="openModal()">
-      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-      Add New Goto
+    <button class="btn-primary-sm" type="button" onclick="openModal()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Add Goto
     </button>
   </div>
 
-  <div class="status-row">
-    <div class="status-card">
-      <div class="status-label">In-House DNS Resolver</div>
-      <div class="status-val">
-        <span class="status-mono">172.30.0.4:53</span>
-        <span class="status-pill pill-green"><span class="pill-dot"></span>Active</span>
-      </div>
+  <div class="ctrl-bar">
+    <div class="search-wrap">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Filter gotos, services, URLs..." oninput="applyFilters()">
+      <span class="kbd">/</span>
     </div>
-    <div class="status-card">
-      <div class="status-label">Firm-Wide SSO Auth Bridge</div>
-      <div class="status-val">
-        <span>Automatic IP Auth</span>
-        <span class="status-pill pill-green"><span class="pill-dot"></span>Protected</span>
-      </div>
-    </div>
-    <div class="status-card">
-      <div class="status-label">Upstream DNS Forwarders</div>
-      <div class="status-val">
-        <span class="status-mono">1.1.1.1, 8.8.8.8</span>
-        <span class="status-pill pill-info">UDP / TCP</span>
-      </div>
-    </div>
+    <div class="filter-pills" id="catPills"></div>
+    <form class="dns-inline" onsubmit="event.preventDefault();testDns();">
+      <input type="text" id="testHost" placeholder="DNS lookup (e.g. koel, myai)" aria-label="DNS hostname lookup">
+      <button class="btn-secondary-sm" type="submit" title="Resolve hostname via 172.30.0.4:53">Resolve</button>
+    </form>
   </div>
+  <div id="testResult"></div>
 
-  <div class="toolbar">
-    <div class="search-box">
-      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-      <input type="text" id="searchInput" placeholder="Search gotos, services, URLs, or categories..." oninput="applyFilters()">
-      <span class="kbd-hint">/</span>
-    </div>
-    <span class="count-meta" id="gotoCount">Loading gotos...</span>
-  </div>
-
-  <div class="filter-pills" id="catPills"></div>
-
-  <div class="table-container">
+  <div class="table-wrap">
     <div class="table-scroll">
       <table>
         <thead>
           <tr>
-            <th>Short Name</th>
-            <th>Service</th>
+            <th style="width:140px;">Short Name</th>
+            <th>Service &amp; Description</th>
             <th>Destination URL</th>
-            <th>Category</th>
-            <th style="text-align:right;">Actions</th>
+            <th style="width:120px;">Category</th>
+            <th style="text-align:right;width:96px;">Actions</th>
           </tr>
         </thead>
         <tbody id="gotosBody">
-          <tr aria-hidden="true"><td><div class="rui-skel" style="width:76px"></div></td><td><div class="rui-skel" style="width:60%"></div></td><td><div class="rui-skel" style="width:85%"></div></td><td><div class="rui-skel" style="width:72px"></div></td><td><div class="rui-skel" style="width:110px;margin-left:auto"></div></td></tr>
-          <tr aria-hidden="true"><td><div class="rui-skel" style="width:64px"></div></td><td><div class="rui-skel" style="width:48%"></div></td><td><div class="rui-skel" style="width:72%"></div></td><td><div class="rui-skel" style="width:82px"></div></td><td><div class="rui-skel" style="width:110px;margin-left:auto"></div></td></tr>
-          <tr aria-hidden="true"><td><div class="rui-skel" style="width:88px"></div></td><td><div class="rui-skel" style="width:55%"></div></td><td><div class="rui-skel" style="width:80%"></div></td><td><div class="rui-skel" style="width:68px"></div></td><td><div class="rui-skel" style="width:110px;margin-left:auto"></div></td></tr>
+          <tr aria-hidden="true"><td><div class="rui-skel" style="width:70px;height:12px"></div></td><td><div class="rui-skel" style="width:65%;height:12px"></div></td><td><div class="rui-skel" style="width:85%;height:12px"></div></td><td><div class="rui-skel" style="width:64px;height:12px"></div></td><td><div class="rui-skel" style="width:68px;height:12px;margin-left:auto"></div></td></tr>
+          <tr aria-hidden="true"><td><div class="rui-skel" style="width:62px;height:12px"></div></td><td><div class="rui-skel" style="width:52%;height:12px"></div></td><td><div class="rui-skel" style="width:74%;height:12px"></div></td><td><div class="rui-skel" style="width:72px;height:12px"></div></td><td><div class="rui-skel" style="width:68px;height:12px;margin-left:auto"></div></td></tr>
+          <tr aria-hidden="true"><td><div class="rui-skel" style="width:80px;height:12px"></div></td><td><div class="rui-skel" style="width:58%;height:12px"></div></td><td><div class="rui-skel" style="width:80%;height:12px"></div></td><td><div class="rui-skel" style="width:60px;height:12px"></div></td><td><div class="rui-skel" style="width:68px;height:12px;margin-left:auto"></div></td></tr>
         </tbody>
       </table>
     </div>
-  </div>
-
-  <div class="tester-box">
-    <div class="tester-head">
-      <div>
-        <h4>Interactive In-House DNS Lookup Tester</h4>
-        <div class="tester-sub">Verify how internal hostnames resolve through 172.30.0.4:53</div>
-      </div>
+    <div class="table-foot">
+      <span id="gotoCount">Loading gotos...</span>
+      <span>Press <span class="kbd">/</span> to search · <span class="kbd">Esc</span> to close dialog</span>
     </div>
-    <form class="tester-form" onsubmit="event.preventDefault();testDns();">
-      <input type="text" id="testHost" placeholder="e.g. koel, mail, cockpit, repo, myai">
-      <button class="btn-primary" type="submit">Resolve DNS</button>
-    </form>
-    <div id="testResult"></div>
   </div>
 </main>
 
@@ -3491,7 +3295,9 @@ GOTOS_HTML = """<!doctype html>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-head">
       <h3 id="modalTitle">Add Firm-Wide Goto Link</h3>
-      <button type="button" class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button>
+      <button type="button" class="ico-btn" onclick="closeModal()" aria-label="Close">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
     </div>
     <form id="gotoForm" onsubmit="saveGoto(event)">
       <div class="form-group">
@@ -3522,59 +3328,45 @@ GOTOS_HTML = """<!doctype html>
         </select>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
-        <button type="submit" class="btn-primary">Save Goto</button>
+        <button type="button" class="btn-secondary-sm" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary-sm">Save Goto</button>
       </div>
     </form>
   </div>
 </div>
 
-<div class="rui-toast" id="ruiToast" role="status" aria-live="polite"></div>
+<div class="goto-toast" id="gotoToast" role="status" aria-live="polite"></div>
 
 <script>
 let allGotos = [];
 let activeCat = 'ALL';
 let toastTimer = null;
 
+const ICON_COPY = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+const ICON_CHECK = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+const ICON_OPEN = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+const ICON_DEL = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+
 function esc(v) {
   return String(v || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
 function showToast(msg, kind) {
-  const el = document.getElementById('ruiToast');
+  const el = document.getElementById('gotoToast');
   el.textContent = msg;
-  el.className = 'rui-toast show' + (kind ? ' ' + kind : '');
+  el.className = 'goto-toast show' + (kind ? ' ' + kind : '');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.className = 'rui-toast'; }, 2400);
-}
-
-function syncThemeBtn() {
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  const lbl = document.getElementById('themeLabel');
-  const icon = document.getElementById('themeIcon');
-  if (lbl) lbl.textContent = isDark ? 'Light' : 'Dark';
-  if (icon) {
-    icon.innerHTML = isDark
-      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
-      : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-  }
-}
-
-function toggleTheme() {
-  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  try { localStorage.setItem('rui-theme', next); } catch (e) {}
-  syncThemeBtn();
+  toastTimer = setTimeout(() => { el.className = 'goto-toast'; }, 2200);
 }
 
 function renderCatPills() {
   const cats = Array.from(new Set(allGotos.map(g => g.category || 'Other'))).sort();
   const box = document.getElementById('catPills');
   box.innerHTML = '';
-  const items = [['ALL', `All (${allGotos.length})`]];
+  const items = [['ALL', `All ${allGotos.length}`]];
   for (const c of cats) {
     const cnt = allGotos.filter(g => (g.category || 'Other') === c).length;
-    items.push([c, `${c} (${cnt})`]);
+    items.push([c, `${c} ${cnt}`]);
   }
   for (const [val, label] of items) {
     const btn = document.createElement('button');
@@ -3619,27 +3411,28 @@ function applyFilters() {
       (g.category || '').toLowerCase().includes(q)
     );
   });
-  document.getElementById('gotoCount').textContent = `${filtered.length} of ${allGotos.length} goto${allGotos.length === 1 ? '' : 's'}`;
+  document.getElementById('gotoCount').textContent = `Showing ${filtered.length} of ${allGotos.length} goto${allGotos.length === 1 ? '' : 's'}`;
   renderTable(filtered);
 }
 
 function renderTable(list) {
   const tbody = document.getElementById('gotosBody');
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--rui-text-muted);padding:32px;">No matching gotos found.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--rui-text-muted);padding:28px;">No matching gotos found.</td></tr>';
     return;
   }
   tbody.innerHTML = list.map(g => {
     const kw = esc(g.keyword);
-    const delBtn = g.is_system ? '' : `<button type="button" class="btn-row btn-del" onclick="deleteGoto('${kw}')">Delete</button>`;
+    const desc = g.description ? `<span class="svc-desc" title="${esc(g.description)}">${esc(g.description)}</span>` : '';
+    const delBtn = g.is_system ? '' : `<button type="button" class="ico-btn del" title="Delete ${kw}/" aria-label="Delete ${kw}" onclick="deleteGoto('${kw}')">${ICON_DEL}</button>`;
     return `<tr>
       <td><a class="goto-chip" href="/resolve-goto?keyword=${encodeURIComponent(g.keyword)}" target="_blank" rel="noopener">${kw}/</a></td>
-      <td><div class="svc-title">${esc(g.title)}</div>${g.description ? `<div class="svc-desc">${esc(g.description)}</div>` : ''}</td>
-      <td><a class="target-link" href="${esc(g.target_url)}" target="_blank" rel="noopener">${esc(g.target_url)}</a></td>
+      <td class="svc-cell"><div class="svc-line"><span class="svc-title">${esc(g.title)}</span>${desc}</div></td>
+      <td><a class="target-link" href="${esc(g.target_url)}" target="_blank" rel="noopener" title="${esc(g.target_url)}">${esc(g.target_url)}</a></td>
       <td><span class="cat-badge">${esc(g.category || 'Other')}</span></td>
-      <td class="actions-cell"><div class="actions-wrap">
-        <button type="button" class="btn-row" onclick="copyGoto('http://${kw}', this)">Copy</button>
-        <a class="btn-row" href="/resolve-goto?keyword=${encodeURIComponent(g.keyword)}" target="_blank" rel="noopener">Open ↗</a>
+      <td class="actions-cell"><div class="icon-actions">
+        <button type="button" class="ico-btn" title="Copy http://${kw}" aria-label="Copy ${kw}" onclick="copyGoto('http://${kw}', this)">${ICON_COPY}</button>
+        <a class="ico-btn" href="/resolve-goto?keyword=${encodeURIComponent(g.keyword)}" target="_blank" rel="noopener" title="Open ${kw}/" aria-label="Open ${kw}">${ICON_OPEN}</a>
         ${delBtn}
       </div></td>
     </tr>`;
@@ -3650,10 +3443,9 @@ async function copyGoto(text, btn) {
   try {
     await navigator.clipboard.writeText(text);
     if (btn) {
-      const prev = btn.textContent;
-      btn.textContent = 'Copied ✓';
+      btn.innerHTML = ICON_CHECK;
       btn.classList.add('copied');
-      setTimeout(() => { btn.textContent = prev; btn.classList.remove('copied'); }, 1400);
+      setTimeout(() => { btn.innerHTML = ICON_COPY; btn.classList.remove('copied'); }, 1300);
     }
     showToast('Copied ' + text, 'ok');
   } catch (e) {
@@ -3708,13 +3500,13 @@ async function testDns() {
   const host = document.getElementById('testHost').value.trim();
   const out = document.getElementById('testResult');
   if (!host) return;
-  out.style.display = 'block';
-  out.textContent = 'Resolving via In-House DNS (172.30.0.4:53)...';
+  out.classList.add('show');
+  out.textContent = 'Resolving via 172.30.0.4:53...';
   try {
     const res = await fetch('/api/dns/test?name=' + encodeURIComponent(host));
     const data = await res.json();
     const ipColor = data.ip ? 'var(--rui-success)' : 'var(--rui-danger)';
-    out.innerHTML = `Query: <strong>${esc(data.name)}</strong> &rarr; IP: <strong style="color:${ipColor};">${esc(data.ip || 'NXDOMAIN')}</strong> <span style="color:var(--rui-text-muted);">(${esc(data.type)} in ${esc(data.time_ms)}ms)</span>`;
+    out.innerHTML = `<span>Query: <strong>${esc(data.name)}</strong> &rarr; <strong style="color:${ipColor};">${esc(data.ip || 'NXDOMAIN')}</strong> <span style="color:var(--rui-text-muted);">(${esc(data.type)} · ${esc(data.time_ms)}ms)</span></span><button type="button" class="ico-btn" onclick="document.getElementById('testResult').classList.remove('show')" title="Dismiss" aria-label="Dismiss">&times;</button>`;
   } catch (err) {
     out.innerHTML = `<span style="color:var(--rui-danger);">Error: ${esc(err.message)}</span>`;
   }
@@ -3728,7 +3520,6 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-syncThemeBtn();
 fetchGotos();
 </script>
 </body>
