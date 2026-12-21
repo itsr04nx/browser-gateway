@@ -2645,234 +2645,1026 @@ setInterval(fetchStatus, 20000);
 """
 
 GOTOS_HTML = """<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>In-House DNS & Gotos Management</title>
+<title>In-House DNS &amp; Gotos — rohan.run.place</title>
+<link rel="icon" href="https://ui.rohan.run.place/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=3">
 <script src="https://ui.rohan.run.place/run-ui.js?v=3" defer></script>
 <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
 <script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem('rui-theme');
+    var theme = (saved === 'dark' || saved === 'light')
+      ? saved
+      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) {}
+})();
+</script>
 <style>
-  :root { color-scheme: light; --bg:var(--rui-bg,#f8fafc); --panel:var(--rui-surface,#ffffff); --panel-alt:var(--rui-surface-subtle,#f1f5f9); --line:var(--rui-border,#e2e8f0); --text:var(--rui-text,#0f172a); --muted:var(--rui-text-muted,#64748b); --accent:var(--rui-primary,#2563eb); --accent-hover:var(--rui-primary-hover,#1d4ed8); --green:var(--rui-success,#16a34a); --red:var(--rui-danger,#dc2626); }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
-  header { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.2rem 1.8rem; border-bottom:1px solid var(--line); background:var(--rui-surface,#ffffff); }
-  header h1 { margin:0; font-size:1.2rem; font-weight:700; display:flex; align-items:center; gap:.6rem; }
-  .nav-links { display:flex; gap:1rem; align-items:center; font-size:.85rem; }
-  .nav-links a { color:var(--muted); text-decoration:none; }
-  .nav-links a:hover { color:#fff; }
-  .user-badge { background:var(--rui-primary-soft,#eff6ff); border:1px solid var(--line); padding:.25rem .7rem; border-radius:999px; font-size:.8rem; color:var(--rui-primary,#2563eb); }
+  :root,
+  html[data-theme="light"] {
+    color-scheme: light;
+    --rui-font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --rui-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --rui-bg: #f8fafc;
+    --rui-surface: #ffffff;
+    --rui-surface-subtle: #f1f5f9;
+    --rui-surface-hover: #f1f5f9;
+    --rui-primary: #2563eb;
+    --rui-primary-hover: #1d4ed8;
+    --rui-primary-soft: #eff6ff;
+    --rui-primary-border: #bfdbfe;
+    --rui-primary-ring: rgba(37, 99, 235, 0.16);
+    --rui-text: #0f172a;
+    --rui-text-secondary: #475569;
+    --rui-text-muted: #64748b;
+    --rui-text-subtle: #94a3b8;
+    --rui-border: #e2e8f0;
+    --rui-border-hover: #cbd5e1;
+    --rui-success: #15803d;
+    --rui-success-bg: #dcfce7;
+    --rui-success-border: #bbf7d0;
+    --rui-danger: #dc2626;
+    --rui-danger-bg: #fee2e2;
+    --rui-danger-border: #fecaca;
+    --rui-warning: #b45309;
+    --rui-warning-bg: #fef3c7;
+    --rui-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.05);
+    --rui-shadow-md: 0 12px 32px -8px rgba(15, 23, 42, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+    --rui-backdrop: rgba(15, 23, 42, 0.45);
+    --rui-code-bg: #f1f5f9;
+  }
 
-  main { max-width:1200px; margin:0 auto; padding:2rem 1.8rem; }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --rui-bg: #0b1120;
+    --rui-surface: #111827;
+    --rui-surface-subtle: #1e293b;
+    --rui-surface-hover: #1e293b;
+    --rui-primary: #3b82f6;
+    --rui-primary-hover: #60a5fa;
+    --rui-primary-soft: rgba(59, 130, 246, 0.16);
+    --rui-primary-border: rgba(96, 165, 250, 0.35);
+    --rui-primary-ring: rgba(59, 130, 246, 0.25);
+    --rui-text: #f1f5f9;
+    --rui-text-secondary: #cbd5e1;
+    --rui-text-muted: #94a3b8;
+    --rui-text-subtle: #64748b;
+    --rui-border: #1e293b;
+    --rui-border-hover: #334155;
+    --rui-success: #4ade80;
+    --rui-success-bg: rgba(34, 197, 94, 0.14);
+    --rui-success-border: rgba(74, 222, 128, 0.3);
+    --rui-danger: #f87171;
+    --rui-danger-bg: rgba(239, 68, 68, 0.14);
+    --rui-danger-border: rgba(248, 113, 113, 0.32);
+    --rui-warning: #fbbf24;
+    --rui-warning-bg: rgba(245, 158, 11, 0.14);
+    --rui-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --rui-shadow-md: 0 20px 44px -10px rgba(0, 0, 0, 0.65);
+    --rui-backdrop: rgba(2, 6, 23, 0.72);
+    --rui-code-bg: #0f172a;
+  }
 
-  .status-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; margin-bottom:2rem; }
-  .status-card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:1.2rem 1.4rem; }
-  .status-label { font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:.3rem; }
-  .status-val { font-size:1.15rem; font-weight:600; display:flex; align-items:center; gap:.5rem; }
-  .status-pill { font-size:.72rem; padding:.15rem .5rem; border-radius:999px; font-weight:normal; }
-  .pill-green { background:rgba(16,185,129,0.15); color:var(--green); border:1px solid rgba(16,185,129,0.3); }
+  *, *::before, *::after { box-sizing: border-box; }
 
-  .action-bar { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.5rem; flex-wrap:wrap; }
-  .search-box { display:flex; align-items:center; gap:.6rem; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:.5rem .9rem; width:340px; }
-  .search-box input { background:transparent; border:none; color:#fff; outline:none; font-size:.88rem; width:100%; }
-  .btn-primary { background:var(--accent); color:#fff; border:none; padding:.6rem 1.2rem; border-radius:10px; font-size:.88rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:.4rem; transition:background .15s; }
-  .btn-primary:hover { background:var(--accent-hover); }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: var(--rui-font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    background-color: var(--rui-bg);
+    color: var(--rui-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-  .table-container { background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
-  table { width:100%; border-collapse:collapse; text-align:left; font-size:.88rem; }
-  th { background:#0f1522; padding:1rem 1.2rem; font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); border-bottom:1px solid var(--line); }
-  td { padding:1rem 1.2rem; border-bottom:1px solid var(--line); vertical-align:middle; }
-  tr:last-child td { border-bottom:none; }
-  tr:hover td { background:rgba(255,255,255,0.015); }
-  .goto-chip { font-family:ui-monospace, monospace; font-size:.85rem; font-weight:600; color:#60a5fa; background:#162742; padding:.25rem .6rem; border-radius:8px; border:1px solid #234372; text-decoration:none; display:inline-flex; align-items:center; gap:.3rem; }
-  .goto-chip:hover { background:#1e355b; }
-  .target-link { color:var(--text); text-decoration:none; word-break:break-all; max-width:350px; display:inline-block; }
-  .target-link:hover { color:var(--accent); text-decoration:underline; }
-  .cat-badge { font-size:.72rem; padding:.15rem .5rem; border-radius:999px; background:var(--rui-surface-subtle,#f1f5f9); color:var(--rui-text-secondary,#475569); }
-  .btn-icon { background:transparent; border:1px solid var(--line); color:var(--muted); padding:.35rem .6rem; border-radius:8px; cursor:pointer; font-size:.8rem; }
-  .btn-icon:hover { color:#fff; border-color:var(--accent); }
-  .btn-del:hover { color:var(--red); border-color:var(--red); }
+  /* RunUI Sticky Top Navbar */
+  .goto-nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--rui-surface);
+    border-bottom: 1px solid var(--rui-border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .goto-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--rui-text);
+    min-width: 0;
+  }
+  .goto-brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--rui-primary);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px var(--rui-primary-ring);
+  }
+  .goto-brand-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    color: var(--rui-text);
+    white-space: nowrap;
+  }
+  .goto-brand-sub {
+    font-size: 11.5px;
+    color: var(--rui-text-muted);
+    font-family: var(--rui-font-mono);
+    line-height: 1.2;
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--rui-text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .nav-link:hover {
+    background: var(--rui-surface-subtle);
+    color: var(--rui-text);
+  }
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--rui-border);
+    background: var(--rui-surface);
+    color: var(--rui-text-secondary);
+    font-family: var(--rui-font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+  }
+  .theme-toggle:hover {
+    border-color: var(--rui-border-hover);
+    background: var(--rui-surface-subtle);
+    color: var(--rui-text);
+  }
+  .rui-user-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--rui-surface-subtle);
+    border: 1px solid var(--rui-border);
+    padding: 3px 10px 3px 4px;
+    border-radius: 9999px;
+    text-decoration: none;
+    color: var(--rui-text);
+    transition: border-color 120ms ease;
+  }
+  .rui-user-badge:hover { border-color: var(--rui-border-hover); }
+  .rui-user-name { font-size: 12.5px; font-weight: 600; color: var(--rui-text); line-height: 1.15; }
+  .rui-user-role { font-size: 10.5px; color: var(--rui-text-muted); line-height: 1.15; }
+  .rui-avatar-img {
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    object-fit: cover;
+    border: 1px solid var(--rui-primary-border);
+    background: var(--rui-primary);
+  }
+
+  /* Main Layout */
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 24px 48px;
+  }
+
+  .page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+  .page-head h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--rui-text);
+  }
+  .page-head p {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: var(--rui-text-muted);
+  }
+
+  /* Status KPI Row */
+  .status-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .status-card {
+    background: var(--rui-surface);
+    border: 1px solid var(--rui-border);
+    border-radius: 10px;
+    padding: 15px 18px;
+    box-shadow: var(--rui-shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .status-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--rui-text-muted);
+  }
+  .status-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--rui-text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .status-mono { font-family: var(--rui-font-mono); font-size: 14px; }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    white-space: nowrap;
+  }
+  .pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: currentColor;
+  }
+  .pill-green {
+    background: var(--rui-success-bg);
+    color: var(--rui-success);
+    border: 1px solid var(--rui-success-border);
+  }
+  .pill-info {
+    background: var(--rui-primary-soft);
+    color: var(--rui-primary);
+    border: 1px solid var(--rui-primary-border);
+  }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--rui-surface);
+    border: 1px solid var(--rui-border);
+    border-radius: 8px;
+    padding: 0 12px;
+    height: 38px;
+    width: 340px;
+    max-width: 100%;
+    color: var(--rui-text-subtle);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+  .search-box:focus-within {
+    border-color: var(--rui-primary);
+    box-shadow: 0 0 0 3px var(--rui-primary-ring);
+    color: var(--rui-primary);
+  }
+  .search-box input {
+    background: transparent;
+    border: none;
+    color: var(--rui-text);
+    outline: none;
+    font-family: var(--rui-font-sans);
+    font-size: 13.5px;
+    width: 100%;
+  }
+  .search-box input::placeholder { color: var(--rui-text-subtle); }
+  .kbd-hint {
+    font-family: var(--rui-font-mono);
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--rui-border);
+    color: var(--rui-text-subtle);
+    background: var(--rui-surface-subtle);
+  }
+
+  .filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .cat-pill {
+    font-family: var(--rui-font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 11px;
+    border-radius: 9999px;
+    border: 1px solid var(--rui-border);
+    background: var(--rui-surface);
+    color: var(--rui-text-secondary);
+    cursor: pointer;
+    transition: all 120ms ease;
+  }
+  .cat-pill:hover {
+    border-color: var(--rui-border-hover);
+    color: var(--rui-text);
+    background: var(--rui-surface-subtle);
+  }
+  .cat-pill.active {
+    background: var(--rui-primary);
+    border-color: var(--rui-primary);
+    color: #ffffff;
+  }
+  .count-meta {
+    margin-left: auto;
+    font-size: 12.5px;
+    color: var(--rui-text-muted);
+    font-weight: 500;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    background: var(--rui-primary);
+    color: #ffffff;
+    border: 1px solid transparent;
+    padding: 0 15px;
+    height: 38px;
+    border-radius: 8px;
+    font-family: var(--rui-font-sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
+    transition: background 120ms ease, box-shadow 120ms ease;
+  }
+  .btn-primary:hover { background: var(--rui-primary-hover); }
+  .btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--rui-primary-ring); }
+
+  .btn-secondary {
+    background: var(--rui-surface);
+    border: 1px solid var(--rui-border);
+    color: var(--rui-text-secondary);
+    padding: 0 14px;
+    height: 36px;
+    border-radius: 8px;
+    font-family: var(--rui-font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+  .btn-secondary:hover {
+    background: var(--rui-surface-subtle);
+    border-color: var(--rui-border-hover);
+    color: var(--rui-text);
+  }
+
+  /* Table */
+  .table-container {
+    background: var(--rui-surface);
+    border: 1px solid var(--rui-border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--rui-shadow-sm);
+  }
+  .table-scroll { width: 100%; overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13.5px;
+    min-width: 680px;
+  }
+  thead th {
+    background: var(--rui-surface-subtle);
+    padding: 11px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--rui-text-muted);
+    border-bottom: 1px solid var(--rui-border);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--rui-border);
+    vertical-align: middle;
+    color: var(--rui-text);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--rui-surface-hover); }
+
+  .goto-chip {
+    font-family: var(--rui-font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--rui-primary);
+    background: var(--rui-primary-soft);
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--rui-primary-border);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+  .goto-chip:hover {
+    background: var(--rui-primary);
+    border-color: var(--rui-primary);
+    color: #ffffff;
+  }
+  .svc-title { font-weight: 600; color: var(--rui-text); line-height: 1.3; }
+  .svc-desc { font-size: 12px; color: var(--rui-text-muted); margin-top: 2px; line-height: 1.35; }
+  .target-link {
+    font-family: var(--rui-font-mono);
+    font-size: 12px;
+    color: var(--rui-text-secondary);
+    text-decoration: none;
+    word-break: break-all;
+    max-width: 340px;
+    display: inline-block;
+  }
+  .target-link:hover { color: var(--rui-primary); text-decoration: underline; }
+  .cat-badge {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 9999px;
+    background: var(--rui-surface-subtle);
+    color: var(--rui-text-secondary);
+    border: 1px solid var(--rui-border);
+    white-space: nowrap;
+    display: inline-block;
+  }
+  .actions-cell { white-space: nowrap; text-align: right; }
+  .actions-wrap { display: inline-flex; align-items: center; gap: 6px; }
+  .btn-row {
+    background: var(--rui-surface);
+    border: 1px solid var(--rui-border);
+    color: var(--rui-text-secondary);
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: var(--rui-font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 120ms ease;
+  }
+  .btn-row:hover {
+    color: var(--rui-primary);
+    border-color: var(--rui-primary-border);
+    background: var(--rui-primary-soft);
+  }
+  .btn-row.copied {
+    color: var(--rui-success);
+    border-color: var(--rui-success-border);
+    background: var(--rui-success-bg);
+  }
+  .btn-row.btn-del:hover {
+    color: var(--rui-danger);
+    border-color: var(--rui-danger-border);
+    background: var(--rui-danger-bg);
+  }
+
+  /* DNS Tester */
+  .tester-box {
+    margin-top: 22px;
+    background: var(--rui-surface);
+    border: 1px solid var(--rui-border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: var(--rui-shadow-sm);
+  }
+  .tester-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .tester-box h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--rui-text);
+  }
+  .tester-sub { font-size: 12px; color: var(--rui-text-muted); }
+  .tester-form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tester-form input {
+    background: var(--rui-bg);
+    border: 1px solid var(--rui-border);
+    border-radius: 8px;
+    padding: 0 12px;
+    height: 38px;
+    color: var(--rui-text);
+    font-family: var(--rui-font-mono);
+    font-size: 13px;
+    width: 300px;
+    max-width: 100%;
+    outline: none;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+  .tester-form input::placeholder { color: var(--rui-text-subtle); }
+  .tester-form input:focus {
+    border-color: var(--rui-primary);
+    box-shadow: 0 0 0 3px var(--rui-primary-ring);
+  }
+  #testResult {
+    margin-top: 12px;
+    font-family: var(--rui-font-mono);
+    font-size: 12.5px;
+    padding: 10px 13px;
+    background: var(--rui-code-bg);
+    border: 1px solid var(--rui-border);
+    border-radius: 8px;
+    color: var(--rui-text);
+    display: none;
+  }
 
   /* Modal */
-  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; z-index:100; }
-  .modal-overlay.active { display:flex; }
-  .modal { background:var(--panel); border:1px solid var(--line); border-radius:16px; width:100%; max-width:500px; padding:1.8rem; box-shadow:0 20px 40px rgba(0,0,0,0.5); }
-  .modal h3 { margin:0 0 1.2rem; font-size:1.15rem; }
-  .form-group { margin-bottom:1.1rem; }
-  .form-group label { display:block; font-size:.8rem; color:var(--muted); margin-bottom:.4rem; font-weight:500; }
-  .form-group input, .form-group select { width:100%; background:var(--rui-surface-subtle,#f1f5f9); border:1px solid var(--line); border-radius:8px; padding:.6rem .8rem; color:#fff; font-size:.88rem; outline:none; }
-  .form-group input:focus, .form-group select:focus { border-color:var(--accent); }
-  .modal-actions { display:flex; justify-content:flex-end; gap:.8rem; margin-top:1.5rem; }
-  .btn-cancel { background:transparent; border:1px solid var(--line); color:var(--text); padding:.6rem 1.2rem; border-radius:8px; cursor:pointer; }
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--rui-backdrop);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 120;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--rui-surface);
+    border: 1px solid var(--rui-border);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 480px;
+    padding: 22px 24px;
+    box-shadow: var(--rui-shadow-md);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .modal h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--rui-text);
+  }
+  .modal-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--rui-text-muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-close:hover { background: var(--rui-surface-subtle); color: var(--rui-text); }
+  .form-group { margin-bottom: 13px; }
+  .form-group label {
+    display: block;
+    font-size: 12.5px;
+    color: var(--rui-text-secondary);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    height: 38px;
+    background: var(--rui-bg);
+    border: 1px solid var(--rui-border);
+    border-radius: 8px;
+    padding: 0 11px;
+    color: var(--rui-text);
+    font-family: var(--rui-font-sans);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+  .form-group input::placeholder { color: var(--rui-text-subtle); }
+  .form-group input:focus,
+  .form-group select:focus {
+    border-color: var(--rui-primary);
+    box-shadow: 0 0 0 3px var(--rui-primary-ring);
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rui-border);
+  }
 
-  .tester-box { margin-top:2rem; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:1.4rem; }
-  .tester-box h4 { margin:0 0 .8rem; font-size:.95rem; }
-  .tester-form { display:flex; gap:.6rem; }
-  .tester-form input { background:var(--rui-surface-subtle,#f1f5f9); border:1px solid var(--line); border-radius:8px; padding:.5rem .8rem; color:#fff; font-size:.85rem; width:280px; }
-  #testResult { margin-top:.8rem; font-family:ui-monospace, monospace; font-size:.8rem; padding:.6rem .8rem; background:#0c111a; border-radius:8px; display:none; }
+  /* Toast */
+  .rui-toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 200;
+    background: var(--rui-surface);
+    color: var(--rui-text);
+    border: 1px solid var(--rui-border);
+    border-radius: 9px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--rui-shadow-md);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+  .rui-toast.show { opacity: 1; transform: translateY(0); }
+  .rui-toast.ok { border-color: var(--rui-success-border); color: var(--rui-success); }
+  .rui-toast.err { border-color: var(--rui-danger-border); color: var(--rui-danger); }
+
+  /* Skeleton override for dark parity */
+  .rui-skel {
+    background: linear-gradient(90deg, var(--rui-surface-subtle) 25%, var(--rui-border) 50%, var(--rui-surface-subtle) 75%);
+    background-size: 200% 100%;
+    height: 14px;
+    border-radius: 6px;
+  }
+
+  @media (max-width: 820px) {
+    .status-row { grid-template-columns: 1fr; }
+    .goto-nav { padding: 10px 14px; }
+    .nav-link.hide-sm { display: none; }
+    main { padding: 20px 14px 36px; }
+    .search-box { width: 100%; }
+    .count-meta { margin-left: 0; width: 100%; }
+    .tester-form input { width: 100%; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1><span>In-House DNS & Gotos</span></h1>
-  <div class="nav-links">
-    <a href="/portal">Browser Portal</a>
-    <a href="https://auth.rohan.run.place/">SSO</a>
-    <a class="rui-user-badge" href="https://auth.rohan.run.place/whoami" data-rui-user-badge><img class="rui-avatar-img" src="https://auth.rohan.run.place/whoami/avatar" alt="__USER__"><div><div class="rui-user-name">__USER__</div><div class="rui-user-role">...</div></div></a>
+<header class="goto-nav">
+  <a class="goto-brand" href="/">
+    <span class="goto-brand-icon" aria-hidden="true">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    </span>
+    <div>
+      <div class="goto-brand-title">In-House DNS &amp; Gotos</div>
+      <div class="goto-brand-sub">goto.rohan.run.place</div>
+    </div>
+  </a>
+  <div class="nav-right">
+    <a class="nav-link hide-sm" href="https://myapps.rohan.run.place/">MyApps</a>
+    <a class="nav-link hide-sm" href="https://internal.rohan.run.place/docs">Docs</a>
+    <a class="nav-link hide-sm" href="https://auth.rohan.run.place/">SSO Portal</a>
+    <button type="button" class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Switch light / dark theme">
+      <svg id="themeIcon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"></svg>
+      <span id="themeLabel">Dark</span>
+    </button>
+    <a class="rui-user-badge" href="https://auth.rohan.run.place/whoami" data-rui-user-badge>
+      <img class="rui-avatar-img" src="https://auth.rohan.run.place/whoami/avatar" alt="__USER__">
+      <div>
+        <div class="rui-user-name">__USER__</div>
+        <div class="rui-user-role">...</div>
+      </div>
+    </a>
   </div>
 </header>
-<main>
-  <div class="status-row">
-    <div class="status-card">
-      <div class="status-label">In-House DNS Resolver</div>
-      <div class="status-val">172.30.0.4:53 <span class="status-pill pill-green">Active (UDP/TCP)</span></div>
-    </div>
-    <div class="status-card">
-      <div class="status-label">Firm-Wide SSO Auth Bridge</div>
-      <div class="status-val">Automatic IP Auth <span class="status-pill pill-green">Protected</span></div>
-    </div>
-    <div class="status-card">
-      <div class="status-label">Upstream DNS Forwarders</div>
-      <div class="status-val">1.1.1.1, 8.8.8.8</div>
-    </div>
-  </div>
 
-  <div class="action-bar">
-    <div class="search-box">
-      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-      <input type="text" id="searchInput" placeholder="Search gotos, services, or keywords..." oninput="filterTable()">
+<main>
+  <div class="page-head">
+    <div>
+      <h1>Shortlinks &amp; Internal DNS</h1>
+      <p>Firm-wide go-links resolved automatically across workspaces, browsers, and internal hosts.</p>
     </div>
-    <button class="btn-primary" onclick="openModal()">
-      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    <button class="btn-primary" type="button" onclick="openModal()">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
       Add New Goto
     </button>
   </div>
 
+  <div class="status-row">
+    <div class="status-card">
+      <div class="status-label">In-House DNS Resolver</div>
+      <div class="status-val">
+        <span class="status-mono">172.30.0.4:53</span>
+        <span class="status-pill pill-green"><span class="pill-dot"></span>Active</span>
+      </div>
+    </div>
+    <div class="status-card">
+      <div class="status-label">Firm-Wide SSO Auth Bridge</div>
+      <div class="status-val">
+        <span>Automatic IP Auth</span>
+        <span class="status-pill pill-green"><span class="pill-dot"></span>Protected</span>
+      </div>
+    </div>
+    <div class="status-card">
+      <div class="status-label">Upstream DNS Forwarders</div>
+      <div class="status-val">
+        <span class="status-mono">1.1.1.1, 8.8.8.8</span>
+        <span class="status-pill pill-info">UDP / TCP</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Search gotos, services, URLs, or categories..." oninput="applyFilters()">
+      <span class="kbd-hint">/</span>
+    </div>
+    <span class="count-meta" id="gotoCount">Loading gotos...</span>
+  </div>
+
+  <div class="filter-pills" id="catPills"></div>
+
   <div class="table-container">
-    <table>
-      <thead>
-        <tr>
-          <th>Short Name / Goto</th>
-          <th>Service Name</th>
-          <th>Target Destination URL</th>
-          <th>Category</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody id="gotosBody">
-        <tr aria-hidden="true"><td><div class="rui-skel" style="width:80px"></div></td><td><div class="rui-skel" style="width:60%"></div></td><td><div class="rui-skel" style="width:90%"></div></td><td><div class="rui-skel rui-skel-pill" style="height:20px;width:70px"></div></td><td><div class="rui-skel" style="width:120px"></div></td></tr>
-        <tr aria-hidden="true"><td><div class="rui-skel" style="width:70px"></div></td><td><div class="rui-skel" style="width:45%"></div></td><td><div class="rui-skel" style="width:75%"></div></td><td><div class="rui-skel rui-skel-pill" style="height:20px;width:70px"></div></td><td><div class="rui-skel" style="width:120px"></div></td></tr>
-        <tr aria-hidden="true"><td><div class="rui-skel" style="width:90px"></div></td><td><div class="rui-skel" style="width:55%"></div></td><td><div class="rui-skel" style="width:85%"></div></td><td><div class="rui-skel rui-skel-pill" style="height:20px;width:70px"></div></td><td><div class="rui-skel" style="width:120px"></div></td></tr>
-      </tbody>
-    </table>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Short Name</th>
+            <th>Service</th>
+            <th>Destination URL</th>
+            <th>Category</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="gotosBody">
+          <tr aria-hidden="true"><td><div class="rui-skel" style="width:76px"></div></td><td><div class="rui-skel" style="width:60%"></div></td><td><div class="rui-skel" style="width:85%"></div></td><td><div class="rui-skel" style="width:72px"></div></td><td><div class="rui-skel" style="width:110px;margin-left:auto"></div></td></tr>
+          <tr aria-hidden="true"><td><div class="rui-skel" style="width:64px"></div></td><td><div class="rui-skel" style="width:48%"></div></td><td><div class="rui-skel" style="width:72%"></div></td><td><div class="rui-skel" style="width:82px"></div></td><td><div class="rui-skel" style="width:110px;margin-left:auto"></div></td></tr>
+          <tr aria-hidden="true"><td><div class="rui-skel" style="width:88px"></div></td><td><div class="rui-skel" style="width:55%"></div></td><td><div class="rui-skel" style="width:80%"></div></td><td><div class="rui-skel" style="width:68px"></div></td><td><div class="rui-skel" style="width:110px;margin-left:auto"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
   <div class="tester-box">
-    <h4>Interactive In-House DNS Lookup Tester</h4>
-    <div class="tester-form">
-      <input type="text" id="testHost" placeholder="e.g. koel, mail, cockpit, portainer">
-      <button class="btn-primary" onclick="testDns()">Resolve DNS</button>
+    <div class="tester-head">
+      <div>
+        <h4>Interactive In-House DNS Lookup Tester</h4>
+        <div class="tester-sub">Verify how internal hostnames resolve through 172.30.0.4:53</div>
+      </div>
     </div>
+    <form class="tester-form" onsubmit="event.preventDefault();testDns();">
+      <input type="text" id="testHost" placeholder="e.g. koel, mail, cockpit, repo, myai">
+      <button class="btn-primary" type="submit">Resolve DNS</button>
+    </form>
     <div id="testResult"></div>
   </div>
 </main>
 
-<div class="modal-overlay" id="addModal">
-  <div class="modal">
-    <h3>Add Firm-Wide Goto Link</h3>
+<div class="modal-overlay" id="addModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">Add Firm-Wide Goto Link</h3>
+      <button type="button" class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button>
+    </div>
     <form id="gotoForm" onsubmit="saveGoto(event)">
       <div class="form-group">
-        <label>Goto Keyword (Short Name)</label>
+        <label for="mKeyword">Goto Keyword (Short Name)</label>
         <input type="text" id="mKeyword" placeholder="e.g. docs, jira, hub, wiki" required pattern="[a-zA-Z0-9_-]+" title="Alphanumeric with dashes/underscores only">
       </div>
       <div class="form-group">
-        <label>Target Destination URL</label>
+        <label for="mTarget">Target Destination URL</label>
         <input type="url" id="mTarget" placeholder="https://example.com/ or internal URL" required>
       </div>
       <div class="form-group">
-        <label>Service Title</label>
+        <label for="mTitle">Service Title</label>
         <input type="text" id="mTitle" placeholder="e.g. Company Documentation" required>
       </div>
       <div class="form-group">
-        <label>Description (Optional)</label>
+        <label for="mDesc">Description (Optional)</label>
         <input type="text" id="mDesc" placeholder="Brief note on what this service is">
       </div>
       <div class="form-group">
-        <label>Category</label>
+        <label for="mCat">Category</label>
         <select id="mCat">
           <option value="Internal">Internal</option>
           <option value="Infrastructure">Infrastructure</option>
-          <option value="AI & Dev">AI & Dev</option>
+          <option value="AI & Dev">AI &amp; Dev</option>
           <option value="Communication">Communication</option>
           <option value="Entertainment">Entertainment</option>
           <option value="External">External</option>
         </select>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
         <button type="submit" class="btn-primary">Save Goto</button>
       </div>
     </form>
   </div>
 </div>
 
+<div class="rui-toast" id="ruiToast" role="status" aria-live="polite"></div>
+
 <script>
 let allGotos = [];
-function esc(v) { return String(v||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+let activeCat = 'ALL';
+let toastTimer = null;
+
+function esc(v) {
+  return String(v || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function showToast(msg, kind) {
+  const el = document.getElementById('ruiToast');
+  el.textContent = msg;
+  el.className = 'rui-toast show' + (kind ? ' ' + kind : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'rui-toast'; }, 2400);
+}
+
+function syncThemeBtn() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const lbl = document.getElementById('themeLabel');
+  const icon = document.getElementById('themeIcon');
+  if (lbl) lbl.textContent = isDark ? 'Light' : 'Dark';
+  if (icon) {
+    icon.innerHTML = isDark
+      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
+      : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  }
+}
+
+function toggleTheme() {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('rui-theme', next); } catch (e) {}
+  syncThemeBtn();
+}
+
+function renderCatPills() {
+  const cats = Array.from(new Set(allGotos.map(g => g.category || 'Other'))).sort();
+  const box = document.getElementById('catPills');
+  box.innerHTML = '';
+  const items = [['ALL', `All (${allGotos.length})`]];
+  for (const c of cats) {
+    const cnt = allGotos.filter(g => (g.category || 'Other') === c).length;
+    items.push([c, `${c} (${cnt})`]);
+  }
+  for (const [val, label] of items) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cat-pill' + (activeCat === val ? ' active' : '');
+    btn.textContent = label;
+    btn.addEventListener('click', () => setCat(val));
+    box.appendChild(btn);
+  }
+}
+
+function setCat(cat) {
+  activeCat = cat;
+  renderCatPills();
+  applyFilters();
+}
 
 async function fetchGotos() {
   try {
     const res = await fetch('/api/gotos');
     if (!res.ok) throw new Error(await res.text());
     allGotos = await res.json();
-    renderTable(allGotos);
+    renderCatPills();
+    applyFilters();
   } catch (err) {
-    document.getElementById('gotosBody').innerHTML = `<tr><td colspan="5" style="color:var(--red); text-align:center;">Failed to load gotos: ${esc(err.message)}</td></tr>`;
+    document.getElementById('gotoCount').textContent = 'Error loading';
+    document.getElementById('gotosBody').innerHTML = `<tr><td colspan="5" style="color:var(--rui-danger);text-align:center;padding:24px;">Failed to load gotos: ${esc(err.message)}</td></tr>`;
   }
+}
+
+function applyFilters() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const filtered = allGotos.filter(g => {
+    const catOk = activeCat === 'ALL' || (g.category || 'Other') === activeCat;
+    if (!catOk) return false;
+    if (!q) return true;
+    return (
+      g.keyword.toLowerCase().includes(q) ||
+      (g.title || '').toLowerCase().includes(q) ||
+      (g.description || '').toLowerCase().includes(q) ||
+      (g.target_url || '').toLowerCase().includes(q) ||
+      (g.category || '').toLowerCase().includes(q)
+    );
+  });
+  document.getElementById('gotoCount').textContent = `${filtered.length} of ${allGotos.length} goto${allGotos.length === 1 ? '' : 's'}`;
+  renderTable(filtered);
 }
 
 function renderTable(list) {
   const tbody = document.getElementById('gotosBody');
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:2rem;">No gotos found.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--rui-text-muted);padding:32px;">No matching gotos found.</td></tr>';
     return;
   }
   tbody.innerHTML = list.map(g => {
-    const delBtn = g.is_system ? '' : `<button class="btn-icon btn-del" onclick="deleteGoto('${esc(g.keyword)}')">Delete</button>`;
+    const kw = esc(g.keyword);
+    const delBtn = g.is_system ? '' : `<button type="button" class="btn-row btn-del" onclick="deleteGoto('${kw}')">Delete</button>`;
     return `<tr>
-      <td><a class="goto-chip" href="/resolve-goto?keyword=${encodeURIComponent(g.keyword)}" target="_blank">${esc(g.keyword)}/</a></td>
-      <td><b>${esc(g.title)}</b><div style="font-size:.75rem; color:var(--muted);">${esc(g.description)}</div></td>
-      <td><a class="target-link" href="${esc(g.target_url)}" target="_blank">${esc(g.target_url)}</a></td>
-      <td><span class="cat-badge">${esc(g.category)}</span></td>
-      <td>
-        <button class="btn-icon" onclick="copyGoto('${esc(g.keyword)}/')">Copy</button>
-        <a class="btn-icon" style="text-decoration:none; display:inline-block;" href="/resolve-goto?keyword=${encodeURIComponent(g.keyword)}" target="_blank">Open</a>
+      <td><a class="goto-chip" href="/resolve-goto?keyword=${encodeURIComponent(g.keyword)}" target="_blank" rel="noopener">${kw}/</a></td>
+      <td><div class="svc-title">${esc(g.title)}</div>${g.description ? `<div class="svc-desc">${esc(g.description)}</div>` : ''}</td>
+      <td><a class="target-link" href="${esc(g.target_url)}" target="_blank" rel="noopener">${esc(g.target_url)}</a></td>
+      <td><span class="cat-badge">${esc(g.category || 'Other')}</span></td>
+      <td class="actions-cell"><div class="actions-wrap">
+        <button type="button" class="btn-row" onclick="copyGoto('http://${kw}', this)">Copy</button>
+        <a class="btn-row" href="/resolve-goto?keyword=${encodeURIComponent(g.keyword)}" target="_blank" rel="noopener">Open ↗</a>
         ${delBtn}
-      </td>
+      </div></td>
     </tr>`;
   }).join('');
 }
 
-function filterTable() {
-  const q = document.getElementById('searchInput').value.trim().toLowerCase();
-  if (!q) { renderTable(allGotos); return; }
-  const filtered = allGotos.filter(g =>
-    g.keyword.toLowerCase().includes(q) ||
-    g.title.toLowerCase().includes(q) ||
-    (g.description||'').toLowerCase().includes(q) ||
-    g.target_url.toLowerCase().includes(q)
-  );
-  renderTable(filtered);
+async function copyGoto(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+    if (btn) {
+      const prev = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = prev; btn.classList.remove('copied'); }, 1400);
+    }
+    showToast('Copied ' + text, 'ok');
+  } catch (e) {
+    showToast('Copy failed', 'err');
+  }
 }
 
-function copyGoto(text) {
-  navigator.clipboard.writeText(text);
-  alert('Copied ' + text + ' to clipboard!');
+function openModal() {
+  document.getElementById('addModal').classList.add('active');
+  setTimeout(() => document.getElementById('mKeyword').focus(), 40);
 }
-
-function openModal() { document.getElementById('addModal').classList.add('active'); }
 function closeModal() { document.getElementById('addModal').classList.remove('active'); }
 
 async function saveGoto(e) {
@@ -2893,20 +3685,22 @@ async function saveGoto(e) {
     if (!res.ok) throw new Error(await res.text());
     closeModal();
     document.getElementById('gotoForm').reset();
+    showToast('Saved goto "' + payload.keyword + '/"', 'ok');
     fetchGotos();
   } catch (err) {
-    alert('Error saving goto: ' + err.message);
+    showToast('Error saving goto: ' + err.message, 'err');
   }
 }
 
 async function deleteGoto(kw) {
-  if (!confirm(`Are you sure you want to delete goto '${kw}'?`)) return;
+  if (!confirm(`Delete goto '${kw}/'?`)) return;
   try {
     const res = await fetch('/api/gotos/' + encodeURIComponent(kw), {method: 'DELETE'});
     if (!res.ok) throw new Error(await res.text());
+    showToast('Deleted goto "' + kw + '/"', 'ok');
     fetchGotos();
   } catch (err) {
-    alert('Delete error: ' + err.message);
+    showToast('Delete error: ' + err.message, 'err');
   }
 }
 
@@ -2915,16 +3709,26 @@ async function testDns() {
   const out = document.getElementById('testResult');
   if (!host) return;
   out.style.display = 'block';
-  out.textContent = 'Resolving via In-House DNS (172.30.0.4:53)…';
+  out.textContent = 'Resolving via In-House DNS (172.30.0.4:53)...';
   try {
     const res = await fetch('/api/dns/test?name=' + encodeURIComponent(host));
     const data = await res.json();
-    out.innerHTML = `Query: <b>${esc(data.name)}</b> &rarr; IP: <b style="color:var(--green);">${esc(data.ip || 'NXDOMAIN')}</b> (${esc(data.type)} in ${data.time_ms}ms)`;
+    const ipColor = data.ip ? 'var(--rui-success)' : 'var(--rui-danger)';
+    out.innerHTML = `Query: <strong>${esc(data.name)}</strong> &rarr; IP: <strong style="color:${ipColor};">${esc(data.ip || 'NXDOMAIN')}</strong> <span style="color:var(--rui-text-muted);">(${esc(data.type)} in ${esc(data.time_ms)}ms)</span>`;
   } catch (err) {
-    out.textContent = 'Error: ' + err.message;
+    out.innerHTML = `<span style="color:var(--rui-danger);">Error: ${esc(err.message)}</span>`;
   }
 }
 
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement || {}).tagName)) {
+    e.preventDefault();
+    document.getElementById('searchInput').focus();
+  }
+});
+
+syncThemeBtn();
 fetchGotos();
 </script>
 </body>
