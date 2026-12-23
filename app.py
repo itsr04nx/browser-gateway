@@ -1600,331 +1600,741 @@ def run_bridge(name: str, sandbox: str, port: int, ip: str) -> None:
 # portals & ui
 # --------------------------------------------------------------------------- #
 PORTAL_HTML = """<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Firm Portal & Cloud Browser</title>
+<title>Internal Hub &amp; Access Control — rohan.run.place</title>
+<link rel="icon" href="https://ui.rohan.run.place/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=20261221_global">
-  <script>(function(){try{var c=document.cookie,s=c.indexOf("rui_theme=dark")!==-1?"dark":c.indexOf("rui_theme=light")!==-1?"light":localStorage.getItem("rui-theme"),t=(s==="dark"||s==="light")?s:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
-<script src="https://ui.rohan.run.place/run-ui.js?v=20261221_global" defer></script>
 <link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
+<script>(function(){try{var c=document.cookie,s=c.indexOf("rui_theme=dark")!==-1?"dark":c.indexOf("rui_theme=light")!==-1?"light":localStorage.getItem("rui-theme"),t=(s==="dark"||s==="light")?s:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<script src="https://ui.rohan.run.place/run-ui.js?v=20261221_global" defer></script>
 <script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
 <style>
-  :root { color-scheme: light; --bg:var(--rui-bg,#f8fafc); --panel:var(--rui-surface,#ffffff); --panel-hover:var(--rui-surface-subtle,#f1f5f9); --line:var(--rui-border,#e2e8f0); --text:var(--rui-text,#0f172a); --muted:var(--rui-text-muted,#64748b); --accent:var(--rui-primary,#2563eb); --green:var(--rui-success,#16a34a); }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
-  header { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.2rem 1.6rem; border-bottom:1px solid var(--line); background:var(--rui-surface,#ffffff); }
-  header h1 { margin:0; font-size:1.15rem; letter-spacing:.02em; display:flex; align-items:center; gap:.5rem; }
-  .badge-net { background:#162b46; color:var(--rui-primary,#2563eb); border:1px solid #234575; font-size:.72rem; padding:.15rem .5rem; border-radius:999px; font-weight:normal; }
-  .who { color:var(--muted); font-size:.85rem; }
-  main { width:100%; max-width:1620px; margin:0 auto; padding:clamp(1rem, 2.2vw, 2rem); }
-  @media (max-width: 680px) {
-    header { padding:.9rem 1rem; flex-wrap:wrap; }
-    .banner-goto { padding:1rem; }
-    .goto-input-group { width:100%; }
-    .goto-input-group input { width:100%; flex:1; }
-    .grid { grid-template-columns:1fr; }
+  body {
+    margin: 0;
+    background: var(--rui-bg);
+    color: var(--rui-text);
+    font-family: var(--rui-font-sans);
+    font-size: 13px;
+    line-height: 1.4;
   }
-  
-  .banner-goto { background:#ffffff; border:1px solid #e2e8f0; box-shadow:0 1px 3px rgba(15,23,42,0.05); border-radius:8px; padding:1.2rem 1.4rem; margin-bottom:1.5rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
-  .banner-text h3 { margin:0 0 .3rem; font-size:.95rem; color:var(--rui-text,#0f172a); }
-  .banner-text p { margin:0; font-size:.82rem; color:var(--muted); }
-  .goto-input-group { display:flex; gap:.4rem; align-items:center; }
-  .goto-input-group input { background:var(--rui-surface,#ffffff); border:1px solid var(--line); color:var(--text); padding:.5rem .8rem; border-radius:8px; font-size:.85rem; width:220px; outline:none; }
-  .goto-input-group input:focus { border-color:var(--accent); }
-  .goto-btn { background:var(--accent); color:#fff; border:none; padding:.5rem 1rem; border-radius:8px; font-size:.85rem; cursor:pointer; font-weight:500; text-decoration:none; display:inline-flex; align-items:center; }
-  .goto-btn:hover { opacity:.9; }
 
-  h2 { font-size:.8rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); margin:1.6rem 0 .8rem; display:flex; align-items:center; justify-content:space-between; }
-  h2 a { color:var(--accent); text-transform:none; letter-spacing:normal; font-size:.8rem; text-decoration:none; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(235px,1fr)); gap:.85rem; }
-  .tile { display:flex; flex-direction:column; padding:1rem; background:var(--panel); border:1px solid var(--line); border-radius:8px; color:var(--text); text-decoration:none; transition:all .15s ease; position:relative; }
-  .tile:hover { border-color:var(--accent); background:var(--panel-hover); transform:translateY(-2px); box-shadow:0 6px 16px rgba(0,0,0,0.3); }
-  .tile-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:.5rem; }
-  .tile-name { font-weight:600; font-size:.92rem; }
-  .tile-goto { font-family:ui-monospace, monospace; font-size:.72rem; color:var(--rui-primary,#2563eb); background:var(--rui-primary-soft,#eff6ff); padding:.15rem .45rem; border-radius:6px; }
-  .tile-internal { font-size:.68rem; font-weight:600; color:#92400e; background:#fef3c7; border:1px solid #fcd34d; padding:.1rem .45rem; border-radius:999px; white-space:nowrap; }
-  .tile-internal::before { content:"\1F512"; margin-right:.25rem; font-size:.62rem; }
-  .h2-note { font-size:.72rem; font-weight:400; letter-spacing:normal; text-transform:none; color:var(--muted); }
-  .switch { position:relative; display:inline-block; width:42px; height:22px; vertical-align:middle; }
-  .switch input { opacity:0; width:0; height:0; }
-  .switch .slider { position:absolute; inset:0; cursor:pointer; background:#cbd5e1; border-radius:999px; transition:background .15s; }
-  .switch .slider::before { content:""; position:absolute; height:16px; width:16px; left:3px; top:3px; background:#fff; border-radius:50%; transition:transform .15s; }
-  .switch input:checked + .slider { background:#d97706; }
-  .switch input:checked + .slider::before { transform:translateX(20px); }
-  .switch input:focus-visible + .slider { outline:2px solid var(--accent); outline-offset:2px; }
-  .access-row-state { font-size:.78rem; color:var(--muted); }
-  .hdr-link { font-size:.82rem; color:var(--accent); text-decoration:none; font-weight:500; }
-  .hdr-link:hover { text-decoration:underline; }
-  section#accessPanel { scroll-margin-top:1rem; }
-
-  /* section shells */
-  .internal-panel { background:#fffbeb; border:1px solid #fcd34d; border-radius:14px; padding:1rem 1.15rem 1.25rem; margin:1.4rem 0 2rem; }
-  .internal-panel h2 { margin:0 0 .9rem; color:#92400e; }
-  .internal-panel h2 .h2-note { display:block; margin-top:.25rem; }
-  .panel-card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:1.15rem 1.25rem 1.35rem; margin:2rem 0; box-shadow:0 1px 2px rgba(15,23,42,.05); }
-  .panel-card > h2 { margin:0; }
-  .panel-card > .hint { margin:.3rem 0 1rem; max-width:78ch; }
-  .section-head { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
-  .section-head h2 { margin:0 0 .9rem; }
-
-  /* access table */
-  .table-container { border:1px solid var(--line); border-radius:12px; overflow:auto; background:var(--panel); max-height:60vh; }
-  table.access { width:100%; border-collapse:separate; border-spacing:0; font-size:.86rem; }
-  table.access thead th { position:sticky; top:0; z-index:1; background:var(--rui-surface-subtle,#f1f5f9); color:var(--muted); font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; font-weight:600; text-align:left; padding:.6rem .95rem; border-bottom:1px solid var(--line); }
-  table.access td { padding:.6rem .95rem; border-bottom:1px solid var(--line); vertical-align:middle; }
-  table.access tbody tr:last-child td { border-bottom:none; }
-  table.access tbody tr:hover { background:var(--rui-surface-subtle,#f8fafc); }
-  table.access td.name-cell { font-weight:600; }
-  table.access td.switch-cell { width:120px; }
-  table.access td.state-cell { width:130px; }
-  .state-pill { display:inline-block; font-size:.72rem; font-weight:600; padding:.15rem .55rem; border-radius:999px; white-space:nowrap; }
-  .state-internal { color:#92400e; background:#fef3c7; border:1px solid #fcd34d; }
-  .state-public { color:#166534; background:#dcfce7; border:1px solid #86efac; }
-  .state-busy { color:#475569; background:#f1f5f9; border:1px solid #cbd5e1; }
-  .state-fail { color:#991b1b; background:#fee2e2; border:1px solid #fca5a5; }
-  .target-link { color:var(--accent); text-decoration:none; font-size:.82rem; font-family:ui-monospace, monospace; }
-  .target-link:hover { text-decoration:underline; }
-  .access-toolbar { display:flex; gap:.6rem; align-items:center; margin:0 0 .8rem; flex-wrap:wrap; }
-  .access-toolbar input { flex:1; min-width:180px; max-width:320px; padding:.5rem .7rem; border:1px solid var(--line); border-radius:8px; font-size:.84rem; background:var(--panel); color:var(--text); }
-  .access-toolbar input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
-  .access-count { font-size:.78rem; color:var(--muted); }
-  @media (max-width:680px) {
-    table.access td, table.access thead th { padding:.5rem .6rem; }
-    table.access td.state-cell { display:none; }
-    .internal-panel, .panel-card { padding:.9rem 1rem 1.1rem; border-radius:12px; }
+  /* Slim 48px Sticky Navbar */
+  .p-nav {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    height: 48px;
+    padding: 0 20px;
+    background: var(--rui-surface);
+    border-bottom: 1px solid var(--rui-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   }
-  .tile-desc { color:var(--muted); font-size:.76rem; line-height:1.35; margin-top:.35rem; }
-  .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); flex:0 0 auto; }
-  .tile-top { gap:.45rem; }
-  .tile-top .tile-internal { margin-left:auto; }
-  .tile:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  .grid { gap:.9rem; }
-  .tile { min-height:104px; }
-  header { position:sticky; top:0; z-index:20; }
+  .p-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: var(--rui-text);
+    min-width: 0;
+  }
+  .p-brand-ico {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--rui-primary);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .p-brand-title { font-size: 14px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; }
+  .p-dns-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 21px;
+    padding: 0 8px;
+    border-radius: 9999px;
+    font-size: 10.5px;
+    font-weight: 600;
+    background: var(--rui-success-bg);
+    color: var(--rui-success);
+    border: 1px solid var(--rui-success-border);
+    white-space: nowrap;
+  }
+  .p-dot { width: 6px; height: 6px; border-radius: 9999px; background: currentColor; }
+  .nav-right { display: flex; align-items: center; gap: 6px; }
+  .nav-link {
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--rui-text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .nav-link:hover { background: var(--rui-surface-subtle); color: var(--rui-text); }
+  .rui-user-badge {
+    padding: 2px 9px 2px 3px;
+    background: var(--rui-surface-subtle);
+    border: 1px solid var(--rui-border);
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none;
+    color: var(--rui-text);
+  }
+  .rui-avatar-img { width: 24px; height: 24px; border-radius: 9999px; object-fit: cover; border: 1px solid var(--rui-primary-border); }
+  .rui-user-name { font-size: 12px; font-weight: 600; color: var(--rui-text); line-height: 1.1; }
+  .rui-user-role { font-size: 10px; color: var(--rui-text-muted); line-height: 1.1; }
 
-  .sandbox { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:.9rem; margin-bottom:.7rem; }
-  .sandbox-head { display:flex; align-items:center; gap:.5rem; font-size:.9rem; }
-  .badge { font-size:.7rem; padding:.1rem .45rem; border-radius:999px; background:var(--rui-surface-subtle,#f1f5f9); color:var(--rui-text-secondary,#475569); }
-  .ports { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.6rem; }
-  button { font:inherit; font-size:.8rem; padding:.4rem .6rem; border-radius:8px; border:1px solid var(--line); background:var(--rui-surface-subtle,#f1f5f9); color:var(--text); cursor:pointer; }
-  button:hover { border-color:var(--accent); }
-  button small { color:var(--muted); margin-left:.25rem; }
-  .custom { display:flex; gap:.4rem; margin-top:.6rem; }
-  .custom input { width:110px; padding:.4rem .5rem; border-radius:8px; border:1px solid var(--line); background:var(--rui-surface-subtle,#f1f5f9); color:var(--text); }
-  .muted { color:var(--muted); font-size:.8rem; }
-  .hint { color:var(--muted); font-size:.82rem; margin:-.2rem 0 .8rem; }
-  code { background:var(--rui-surface-subtle,#f1f5f9); padding:.1rem .3rem; border-radius:4px; font-family:ui-monospace, monospace; }
+  /* Main Container */
+  .p-main { max-width: 1440px; margin: 0 auto; padding: 12px 20px 36px; }
+
+  /* Compact Quick-Goto Bar */
+  .goto-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    background: var(--rui-surface);
+    border: 1px solid var(--rui-border);
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  .goto-strip-info { font-size: 12.5px; color: var(--rui-text-muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .goto-strip-info strong { color: var(--rui-text); font-weight: 600; }
+  .goto-strip-info code {
+    font-family: var(--rui-font-mono);
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--rui-surface-subtle);
+    color: var(--rui-primary);
+    border: 1px solid var(--rui-border);
+  }
+  .goto-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .p-input {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid var(--rui-border);
+    background: var(--rui-code-bg);
+    color: var(--rui-text);
+    font-family: var(--rui-font-sans);
+    font-size: 12.5px;
+    outline: none;
+  }
+  .p-input::placeholder { color: var(--rui-text-subtle); }
+  .p-input:focus { border-color: var(--rui-primary); box-shadow: 0 0 0 2px var(--rui-primary-ring); }
+  .p-btn {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 6px;
+    border: 1px solid var(--rui-border);
+    background: var(--rui-surface);
+    color: var(--rui-text-secondary);
+    font-family: var(--rui-font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 100ms ease;
+  }
+  .p-btn:hover:not(:disabled) { background: var(--rui-surface-subtle); border-color: var(--rui-border-hover); color: var(--rui-text); }
+  .p-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .p-btn-primary { background: var(--rui-primary); border-color: var(--rui-primary); color: #ffffff; }
+  .p-btn-primary:hover:not(:disabled) { background: var(--rui-primary-hover); border-color: var(--rui-primary-hover); color: #ffffff; }
+  .p-btn-warn { background: var(--rui-warning-bg); border-color: var(--rui-warning-border); color: var(--rui-warning); }
+  .p-btn-warn:hover:not(:disabled) { filter: brightness(1.06); }
+  .p-btn-ok { background: var(--rui-success-bg); border-color: var(--rui-success-border); color: var(--rui-success); }
+  .p-btn-ok:hover:not(:disabled) { filter: brightness(1.06); }
+
+  /* Section Headings */
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 14px 0 8px;
+    flex-wrap: wrap;
+  }
+  .sec-head h2 {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--rui-text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .sec-sub { font-size: 11.5px; color: var(--rui-text-subtle); }
+  .sec-link { font-size: 12px; font-weight: 500; color: var(--rui-primary); text-decoration: none; }
+  .sec-link:hover { text-decoration: underline; }
+
+  /* Access Control Panel (Hero Admin Control Plane) */
+  .panel-card {
+    background: var(--rui-surface);
+    border: 1px solid var(--rui-border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .panel-top {
+    padding: 9px 12px;
+    background: var(--rui-surface);
+    border-bottom: 1px solid var(--rui-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .panel-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .panel-title { font-size: 13.5px; font-weight: 700; color: var(--rui-text); margin: 0; }
+  .panel-meta { font-size: 11.5px; color: var(--rui-text-muted); }
+  .access-toolbar {
+    padding: 7px 12px;
+    background: var(--rui-surface-subtle);
+    border-bottom: 1px solid var(--rui-border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pill-btn {
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 9999px;
+    border: 1px solid var(--rui-border);
+    background: var(--rui-surface);
+    color: var(--rui-text-muted);
+    font-family: var(--rui-font-sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 100ms ease;
+  }
+  .pill-btn:hover { color: var(--rui-text); border-color: var(--rui-border-hover); }
+  .pill-btn.active {
+    background: var(--rui-primary-soft);
+    border-color: var(--rui-primary-border);
+    color: var(--rui-primary);
+    font-weight: 600;
+  }
+
+  /* Bulk Action Bar */
+  .bulk-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 7px 12px;
+    background: var(--rui-primary-soft);
+    border-bottom: 1px solid var(--rui-primary-border);
+  }
+  .bulk-bar.show { display: flex; }
+  .bulk-count { font-size: 12px; font-weight: 700; color: var(--rui-primary); }
+  .bulk-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  /* Access Table */
+  .table-scroll { width: 100%; overflow-x: auto; max-height: 52vh; }
+  table.access {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    min-width: 640px;
+  }
+  table.access thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--rui-surface-subtle);
+    color: var(--rui-text-muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--rui-border);
+    white-space: nowrap;
+  }
+  table.access tbody td {
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--rui-border);
+    vertical-align: middle;
+    font-size: 12.5px;
+    color: var(--rui-text);
+  }
+  table.access tbody tr:last-child td { border-bottom: none; }
+  table.access tbody tr:hover td { background: var(--rui-surface-hover); }
+  table.access tbody tr.is-selected td { background: var(--rui-primary-soft); }
+  .chk-cell { width: 34px; text-align: center; }
+  .chk-cell input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--rui-primary); cursor: pointer; vertical-align: middle; }
+  .name-cell { font-weight: 600; color: var(--rui-text); }
+  .target-link {
+    font-family: var(--rui-font-mono);
+    font-size: 11.5px;
+    color: var(--rui-text-secondary);
+    text-decoration: none;
+  }
+  .target-link:hover { color: var(--rui-primary); text-decoration: underline; }
+  .switch-cell { width: 120px; }
+  .state-cell { width: 130px; }
+
+  /* Switch */
+  .switch { position: relative; display: inline-block; width: 36px; height: 20px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch .slider {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    background: var(--rui-border-hover);
+    border-radius: 9999px;
+    transition: background 140ms ease;
+  }
+  .switch .slider::before {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    left: 3px;
+    top: 3px;
+    background: #ffffff;
+    border-radius: 50%;
+    transition: transform 140ms ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+  .switch input:checked + .slider { background: var(--rui-warning); }
+  .switch input:checked + .slider::before { transform: translateX(16px); }
+  .switch input:disabled + .slider { opacity: 0.5; cursor: wait; }
+  .switch input:focus-visible + .slider { outline: 2px solid var(--rui-primary); outline-offset: 2px; }
+
+  .state-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 9999px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .state-internal { color: var(--rui-warning); background: var(--rui-warning-bg); border-color: var(--rui-warning-border); }
+  .state-public { color: var(--rui-success); background: var(--rui-success-bg); border-color: var(--rui-success-border); }
+  .state-busy { color: var(--rui-text-muted); background: var(--rui-surface-subtle); border-color: var(--rui-border); }
+  .state-fail { color: var(--rui-danger); background: var(--rui-danger-bg); border-color: var(--rui-danger-border); }
+
+  /* Compact App Grids */
+  .internal-wrap {
+    border: 1px solid var(--rui-warning-border);
+    background: var(--rui-surface);
+    border-radius: 10px;
+    padding: 10px 12px 12px;
+    margin-bottom: 14px;
+  }
+  .internal-wrap .sec-head { margin: 0 0 8px; }
+  .internal-wrap .sec-head h2 { color: var(--rui-warning); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 8px;
+  }
+  .grid-empty {
+    grid-column: 1 / -1;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--rui-text-muted);
+    background: var(--rui-surface-subtle);
+    border: 1px dashed var(--rui-border);
+    border-radius: 8px;
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    padding: 9px 11px;
+    background: var(--rui-surface);
+    border: 1px solid var(--rui-border);
+    border-radius: 8px;
+    color: var(--rui-text);
+    text-decoration: none;
+    transition: border-color 120ms ease, background 120ms ease;
+    min-height: 76px;
+  }
+  .tile:hover { border-color: var(--rui-primary); background: var(--rui-surface-hover); }
+  .tile-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .tile-goto {
+    font-family: var(--rui-font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--rui-primary);
+    background: var(--rui-primary-soft);
+    border: 1px solid var(--rui-primary-border);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .tile-internal {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--rui-warning);
+    background: var(--rui-warning-bg);
+    border: 1px solid var(--rui-warning-border);
+    padding: 1px 6px;
+    border-radius: 9999px;
+    white-space: nowrap;
+  }
+  .tile-name { font-weight: 600; font-size: 12.5px; color: var(--rui-text); }
+  .tile-desc { color: var(--rui-text-muted); font-size: 11px; line-height: 1.3; margin-top: 2px; }
+
+  /* Two-Column Utilities Row (OAuth + Sandboxes) */
+  .util-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; margin-top: 16px; }
+  .util-card {
+    background: var(--rui-surface);
+    border: 1px solid var(--rui-border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .util-card h3 { margin: 0 0 3px; font-size: 13px; font-weight: 700; color: var(--rui-text); }
+  .util-card p { margin: 0 0 9px; font-size: 11.5px; color: var(--rui-text-muted); }
+  .util-card code {
+    font-family: var(--rui-font-mono);
+    font-size: 11px;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--rui-surface-subtle);
+    border: 1px solid var(--rui-border);
+  }
+  .sandbox {
+    background: var(--rui-surface-subtle);
+    border: 1px solid var(--rui-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+  }
+  .sandbox-head { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+  .ports { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .custom { display: flex; gap: 5px; margin-top: 6px; }
+
+  /* Toast */
+  .p-toast {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 200;
+    background: var(--rui-surface);
+    color: var(--rui-text);
+    border: 1px solid var(--rui-border);
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 12.5px;
+    font-weight: 500;
+    box-shadow: var(--rui-shadow-md);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 150ms ease, transform 150ms ease;
+    max-width: 420px;
+  }
+  .p-toast.show { opacity: 1; transform: translateY(0); }
+  .p-toast.ok { border-color: var(--rui-success-border); color: var(--rui-success); }
+  .p-toast.err { border-color: var(--rui-danger-border); color: var(--rui-danger); }
+
+  @media (max-width: 780px) {
+    .p-nav { padding: 0 12px; }
+    .nav-link.hide-sm, .p-dns-pill { display: none; }
+    .p-main { padding: 10px 12px 28px; }
+    .util-grid { grid-template-columns: 1fr; }
+    table.access td.state-cell { display: none; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>Firm Cloud Portal <span class="badge-net">In-House DNS Active</span></h1>
-  <nav id="hdrAccess" style="display:none;margin-left:auto;margin-right:.8rem"><a class="hdr-link" href="#accessPanel">Site access control</a></nav>
-  <a class="rui-user-badge" href="https://auth.rohan.run.place/whoami" data-rui-user-badge><img class="rui-avatar-img" src="https://auth.rohan.run.place/whoami/avatar" alt="__USER__"><div><div class="rui-user-name">__USER__</div><div class="rui-user-role">...</div></div></a>
+<header class="p-nav">
+  <a class="p-brand" href="/">
+    <span class="p-brand-ico" aria-hidden="true">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+    </span>
+    <span class="p-brand-title">Internal Hub</span>
+    <span class="p-dns-pill"><span class="p-dot"></span>DNS Active</span>
+  </a>
+  <div class="nav-right">
+    <a class="nav-link hide-sm" href="https://goto.rohan.run.place/">Gotos</a>
+    <a class="nav-link hide-sm" href="https://myapps.rohan.run.place/">MyApps</a>
+    <a class="nav-link hide-sm" href="/docs">Docs</a>
+    <a class="nav-link hide-sm" href="https://repo.rohan.run.place/">Repos</a>
+    <a class="nav-link hide-sm" id="hdrAccess" href="#accessPanel" style="display:none;">Access</a>
+    <button type="button" class="rui-theme-toggle" data-rui-theme-toggle aria-label="Toggle theme">
+      <svg data-rui-theme-icon width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"></svg>
+      <span data-rui-theme-label>Dark</span>
+    </button>
+    <a class="rui-user-badge" href="https://auth.rohan.run.place/whoami" data-rui-user-badge>
+      <img class="rui-avatar-img" src="https://auth.rohan.run.place/whoami/avatar" alt="__USER__">
+      <div><div class="rui-user-name">__USER__</div><div class="rui-user-role">...</div></div>
+    </a>
+  </div>
 </header>
-<main>
-  <div class="banner-goto">
-    <div class="banner-text">
-      <h3>Internal Go Links & In-House DNS</h3>
-      <p>Type gotos directly in your browser address bar: <code>koel/</code>, <code>mail/</code>, <code>cockpit/</code>, <code>portainer/</code>, <code>users/</code>, <code>firewall/</code></p>
+
+<main class="p-main">
+  <div class="goto-strip">
+    <div class="goto-strip-info">
+      <strong>Quick Goto</strong>
+      <code>koel/</code><code>mail/</code><code>cockpit/</code><code>db/</code><code>repo/</code><code>myai/</code>
     </div>
-    <div class="goto-input-group">
-      <input type="text" id="quickGoto" placeholder="e.g. koel, cockpit, wiki" onkeydown="if(event.key==='Enter')launchGoto()">
-      <button class="goto-btn" onclick="launchGoto()">Go /</button>
-      <a href="/gotos" class="goto-btn" style="background:#475569;">Manage &raquo;</a>
+    <div class="goto-controls">
+      <input class="p-input" type="text" id="quickGoto" placeholder="Type keyword (e.g. koel, repo)" style="width:205px;" onkeydown="if(event.key==='Enter')launchGoto()">
+      <button class="p-btn p-btn-primary" type="button" onclick="launchGoto()">Go /</button>
+      <a class="p-btn" href="https://goto.rohan.run.place/">Manage Gotos</a>
     </div>
   </div>
 
-  <section class="internal-panel">
-  <h2>Internal only <span class="h2-note">Blocked from the public internet. Reachable only from the firm workspace, Tailscale and the LAN.</span></h2>
-  <div class="grid" id="gridInternal">
-    <a class="tile" href="https://internal.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#06b6d4;"></span><span class="tile-goto">internal/</span><span class="tile-internal" title="Nginx denies all networks except Docker, Tailscale and LAN (internal-only.conf).">Internal only</span></div>
-      <div class="tile-name">Internal Hub</div>
-      <div class="tile-desc">Internal-only applications and developer portal</div>
-    </a>
-    <a class="tile" href="https://goto.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#4f8cff;"></span><span class="tile-goto">goto/</span><span class="tile-internal" title="Nginx denies all networks except Docker, Tailscale and LAN (internal-only.conf).">Internal only</span></div>
-      <div class="tile-name">In-House DNS</div>
-      <div class="tile-desc">Configure &amp; define firm-wide gotos</div>
-    </a>
-    <a class="tile" href="https://jobs.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#2563eb;"></span><span class="tile-goto">jobs/</span><span class="tile-internal" title="Nginx denies all networks except Docker, Tailscale and LAN (internal-only.conf).">Internal only</span></div>
-      <div class="tile-name">Scheduled Jobs &amp; Audit</div>
-      <div class="tile-desc">Timers, cron rules, app loops &amp; control audit log</div>
-    </a>
-  </div>
-  </section>
-
-  <h2>Enterprise Applications <a href="/gotos">View all go links &rarr;</a></h2>
-  <div class="grid" id="gridPublic">
-    <a class="tile" href="https://koel.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#ec4899;"></span><span class="tile-goto">koel/</span></div>
-      <div class="tile-name">Koel Music</div>
-      <div class="tile-desc">Stream company audio & music library</div>
-    </a>
-    <a class="tile" href="https://mail.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#3b82f6;"></span><span class="tile-goto">mail/</span></div>
-      <div class="tile-name">SnappyMail</div>
-      <div class="tile-desc">Fast, secure firm-wide webmail client</div>
-    </a>
-    <a class="tile" href="https://cockpit.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#f59e0b;"></span><span class="tile-goto">cockpit/</span></div>
-      <div class="tile-name">Cockpit Admin</div>
-      <div class="tile-desc">Linux server performance & storage admin</div>
-    </a>
-    <a class="tile" href="https://portainer.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#06b6d4;"></span><span class="tile-goto">portainer/</span></div>
-      <div class="tile-name">Portainer CE</div>
-      <div class="tile-desc">Docker containers, stacks & images</div>
-    </a>
-    <a class="tile" href="https://user.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#8b5cf6;"></span><span class="tile-goto">users/</span></div>
-      <div class="tile-name">User Directory</div>
-      <div class="tile-desc">LLDAP user directory & group accounts</div>
-    </a>
-    <a class="tile" href="https://openhands.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#10b981;"></span><span class="tile-goto">openhands/</span></div>
-      <div class="tile-name">OpenHands</div>
-      <div class="tile-desc">Autonomous AI coding agent platform</div>
-    </a>
-    <a class="tile" href="https://opencode.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#6366f1;"></span><span class="tile-goto">opencode/</span></div>
-      <div class="tile-name">OpenCode</div>
-      <div class="tile-desc">Cloud VS Code web development environment</div>
-    </a>
-    <a class="tile" href="https://mailpit.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#eab308;"></span><span class="tile-goto">mailpit/</span></div>
-      <div class="tile-name">Mailpit</div>
-      <div class="tile-desc">Developer email capture & SMTP inspector</div>
-    </a>
-    <a class="tile" href="https://auth.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#64748b;"></span><span class="tile-goto">auth/</span></div>
-      <div class="tile-name">SSO Portal</div>
-      <div class="tile-desc">Authelia Single Sign-On identity portal</div>
-    </a>
-    <a class="tile" href="https://firewall.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#10b981;"></span><span class="tile-goto">firewall/</span></div>
-      <div class="tile-name">Firewall & Proxy</div>
-      <div class="tile-desc">AdGuard Home DNS firewall & Squid limits</div>
-    </a>
-        <a class="tile" href="https://status.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#10b981;"></span><span class="tile-goto">status/</span></div>
-      <div class="tile-name">System Status</div>
-      <div class="tile-desc">Live lightweight status indicator & monitor</div>
-    </a>
-    <a class="tile" href="https://db.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#2563eb;"></span><span class="tile-goto">db/</span></div>
-      <div class="tile-name">Firm DB Explorer</div>
-      <div class="tile-desc">Multi-node SQLite, PostgreSQL, Redis &amp; DBA console</div>
-    </a>
-    <a class="tile" href="https://incidents.rohan.run.place/">
-      <div class="tile-top"><span class="dot" style="background:#dc2626;"></span><span class="tile-goto">incidents/</span></div>
-      <div class="tile-name">Firm Incident Viewer</div>
-      <div class="tile-desc">Indexed incident runbooks, LDAP avatars &amp; alert stream</div>
-    </a>
-    <a class="tile" href="/docs">
-      <div class="tile-top"><span class="dot" style="background:#10b981;"></span><span class="tile-goto">/api/docs</span></div>
-      <div class="tile-name">Firm Documentation</div>
-      <div class="tile-desc">Browse & query Memory docs API</div>
-    </a>
-  </div>
-
-  <section id="accessPanel" class="panel-card" style="display:none">
-    <h2>Site access control</h2>
-    <p class="hint">Admins only. Switch on = nginx blocks every network except Docker, Tailscale and the LAN. Switch off = the site is open to the public internet. SSO still applies in both cases.</p>
+  <!-- Admin Site Access Control (with Multi-Select, Select All & Bulk Actions) -->
+  <section id="accessPanel" class="panel-card" style="display:none;">
+    <div class="panel-top">
+      <div class="panel-title-wrap">
+        <h2 class="panel-title">Site Access Control</h2>
+        <span class="panel-meta" id="accessCount">Loading sites...</span>
+      </div>
+      <div class="panel-meta">ON = Internal only (Docker, Tailscale &amp; LAN) · OFF = Public Internet (SSO still enforced)</div>
+    </div>
     <div class="access-toolbar">
-      <input id="accessFilter" type="search" placeholder="Filter by name or host…" aria-label="Filter sites">
-      <span class="access-count" id="accessCount"></span>
+      <input class="p-input" id="accessFilter" type="search" placeholder="Filter by service or host... (/)" aria-label="Filter sites" style="width:240px;max-width:100%;">
+      <button type="button" class="pill-btn active" data-state-filter="all">All</button>
+      <button type="button" class="pill-btn" data-state-filter="internal">Internal only</button>
+      <button type="button" class="pill-btn" data-state-filter="public">Public</button>
+      <button type="button" class="p-btn" style="margin-left:auto;height:26px;font-size:11.5px;" onclick="loadAccess(true)">Refresh</button>
     </div>
-    <div class="table-container">
+    <div class="bulk-bar" id="bulkBar">
+      <span class="bulk-count" id="bulkCount">0 selected</span>
+      <div class="bulk-actions">
+        <button type="button" class="p-btn p-btn-warn" id="bulkInternalBtn" onclick="bulkSetAccess(true)">Set Internal Only</button>
+        <button type="button" class="p-btn p-btn-ok" id="bulkPublicBtn" onclick="bulkSetAccess(false)">Set Public</button>
+        <button type="button" class="p-btn" onclick="clearSelection()">Clear</button>
+      </div>
+    </div>
+    <div class="table-scroll">
       <table class="access">
-        <thead><tr><th>Service</th><th>Host</th><th class="switch-cell">Internal only</th><th class="state-cell">State</th></tr></thead>
-        <tbody id="accessRows"><tr><td colspan="4" class="access-row-state">Loading sites…</td></tr></tbody>
+        <thead>
+          <tr>
+            <th class="chk-cell"><input type="checkbox" id="selectAllChk" aria-label="Select all visible sites" title="Select / deselect all visible sites"></th>
+            <th>Service</th>
+            <th>Host</th>
+            <th class="switch-cell">Internal only</th>
+            <th class="state-cell">State</th>
+          </tr>
+        </thead>
+        <tbody id="accessRows"><tr><td colspan="5" style="padding:18px;text-align:center;color:var(--rui-text-muted);">Loading sites...</td></tr></tbody>
       </table>
     </div>
   </section>
 
-  <h2>OAuth Callback Forwarder</h2>
-  <p class="hint">Paste a <code>http://127.0.0.1:&lt;port&gt;/callback?...</code> or <code>localhost</code> redirect URL from CLI logins (OpenCode, Cloudflare, Codex, etc.) to complete authentication on the server.</p>
-  <div class="sandbox" style="margin-bottom:1.2rem;">
-    <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;">
-      <input id="oauthUrl" type="text" placeholder="http://127.0.0.1:39391/callback?code=...&amp;state=..." style="flex:1;min-width:260px;background:var(--rui-surface,#ffffff);border:1px solid var(--line);color:var(--text);padding:.55rem .8rem;border-radius:8px;font-size:.85rem;outline:none;">
-      <select id="oauthTarget" style="background:var(--rui-surface,#ffffff);border:1px solid var(--line);color:var(--text);padding:.55rem .7rem;border-radius:8px;font-size:.83rem;outline:none;">
-        <option value="auto">Auto-detect</option>
-        <option value="host">a1 host</option>
-        <option value="workspace">My workspace</option>
-      </select>
-      <button id="oauthBtn" class="goto-btn" onclick="forwardOauth()">Complete Auth</button>
+  <!-- Dynamically grouped by live nginx internal-only state -->
+  <section class="internal-wrap" id="internalSection" style="display:none;">
+    <div class="sec-head">
+      <h2>Internal Only <span class="sec-sub">Blocked from public internet · Docker, Tailscale &amp; LAN only</span></h2>
     </div>
-    <div id="oauthStatus" class="muted" style="margin-top:.55rem;display:none;"></div>
+    <div class="grid" id="gridInternal"></div>
+  </section>
+
+  <div class="sec-head">
+    <h2>Enterprise Applications</h2>
+    <a class="sec-link" href="https://goto.rohan.run.place/">Manage all go links &rarr;</a>
+  </div>
+  <div class="grid" id="gridPublic">
+    <a class="tile" href="https://internal.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#06b6d4;"></span><span class="tile-goto">internal/</span></div>
+      <div class="tile-name">Internal Hub</div>
+      <div class="tile-desc">Access control &amp; internal developer portal</div>
+    </a>
+    <a class="tile" href="https://goto.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#4f8cff;"></span><span class="tile-goto">goto/</span></div>
+      <div class="tile-name">In-House DNS</div>
+      <div class="tile-desc">Configure firm-wide gotos &amp; DNS records</div>
+    </a>
+    <a class="tile" href="https://jobs.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#2563eb;"></span><span class="tile-goto">jobs/</span></div>
+      <div class="tile-name">Scheduled Jobs</div>
+      <div class="tile-desc">Timers, cron rules &amp; audit timeline</div>
+    </a>
+    <a class="tile" href="https://myai.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#3b82f6;"></span><span class="tile-goto">myai/</span></div>
+      <div class="tile-name">MyAI Copilot</div>
+      <div class="tile-desc">AI assistant with terminal &amp; browser</div>
+    </a>
+    <a class="tile" href="https://repo.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#6366f1;"></span><span class="tile-goto">repo/</span></div>
+      <div class="tile-name">Repo Explorer</div>
+      <div class="tile-desc">Code browser, diffs &amp; service health</div>
+    </a>
+    <a class="tile" href="https://db.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#2563eb;"></span><span class="tile-goto">db/</span></div>
+      <div class="tile-name">Firm DB Explorer</div>
+      <div class="tile-desc">Multi-node SQLite, Postgres &amp; Redis</div>
+    </a>
+    <a class="tile" href="https://incidents.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#dc2626;"></span><span class="tile-goto">incidents/</span></div>
+      <div class="tile-name">Incident Viewer</div>
+      <div class="tile-desc">Runbooks, responders &amp; alert stream</div>
+    </a>
+    <a class="tile" href="https://koel.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#ec4899;"></span><span class="tile-goto">koel/</span></div>
+      <div class="tile-name">Koel Music</div>
+      <div class="tile-desc">Stream company audio &amp; music library</div>
+    </a>
+    <a class="tile" href="https://mail.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#3b82f6;"></span><span class="tile-goto">mail/</span></div>
+      <div class="tile-name">SnappyMail</div>
+      <div class="tile-desc">Firm-wide webmail client</div>
+    </a>
+    <a class="tile" href="https://cockpit.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#f59e0b;"></span><span class="tile-goto">cockpit/</span></div>
+      <div class="tile-name">Cockpit Admin</div>
+      <div class="tile-desc">Linux server performance &amp; storage</div>
+    </a>
+    <a class="tile" href="https://portainer.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#06b6d4;"></span><span class="tile-goto">portainer/</span></div>
+      <div class="tile-name">Portainer CE</div>
+      <div class="tile-desc">Docker containers, stacks &amp; images</div>
+    </a>
+    <a class="tile" href="https://user.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#8b5cf6;"></span><span class="tile-goto">users/</span></div>
+      <div class="tile-name">User Directory</div>
+      <div class="tile-desc">LLDAP users &amp; group accounts</div>
+    </a>
+    <a class="tile" href="https://opencode.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#6366f1;"></span><span class="tile-goto">opencode/</span></div>
+      <div class="tile-name">OpenCode</div>
+      <div class="tile-desc">Cloud VS Code web environment</div>
+    </a>
+    <a class="tile" href="https://mailpit.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#eab308;"></span><span class="tile-goto">mailpit/</span></div>
+      <div class="tile-name">Mailpit</div>
+      <div class="tile-desc">Developer email capture &amp; SMTP</div>
+    </a>
+    <a class="tile" href="https://auth.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#64748b;"></span><span class="tile-goto">auth/</span></div>
+      <div class="tile-name">SSO Portal</div>
+      <div class="tile-desc">Authelia Single Sign-On portal</div>
+    </a>
+    <a class="tile" href="https://firewall.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#10b981;"></span><span class="tile-goto">firewall/</span></div>
+      <div class="tile-name">Firewall &amp; Proxy</div>
+      <div class="tile-desc">AdGuard Home DNS &amp; Squid limits</div>
+    </a>
+    <a class="tile" href="https://status.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#10b981;"></span><span class="tile-goto">status/</span></div>
+      <div class="tile-name">System Status</div>
+      <div class="tile-desc">Live lightweight uptime monitor</div>
+    </a>
+    <a class="tile" href="/docs">
+      <div class="tile-top"><span class="dot" style="background:#10b981;"></span><span class="tile-goto">/docs</span></div>
+      <div class="tile-name">Firm Documentation</div>
+      <div class="tile-desc">Browse &amp; query Memory docs API</div>
+    </a>
   </div>
 
-  <h2>Sandbox ports</h2>
-  <p class="hint">Expose a service bound to <code>127.0.0.1</code> inside an OpenHands sandbox. Only reachable from this browser.</p>
-  <div id="sandboxes" class="muted" aria-busy="true">
-    <div class="sandbox" aria-hidden="true"><div class="rui-skel rui-skel-line" style="width:38%;height:14px;margin:2px 0"></div><div class="rui-skel rui-skel-pill" style="margin-top:.6rem"></div></div>
-    <div class="sandbox" aria-hidden="true"><div class="rui-skel rui-skel-line" style="width:30%;height:14px;margin:2px 0"></div><div class="rui-skel rui-skel-pill" style="margin-top:.6rem"></div></div>
+  <div class="util-grid">
+    <div class="util-card">
+      <h3>OAuth Callback Forwarder</h3>
+      <p>Paste a <code>http://127.0.0.1:&lt;port&gt;/callback?...</code> URL from CLI logins to complete auth on the server.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <input class="p-input" id="oauthUrl" type="text" placeholder="http://127.0.0.1:39391/callback?code=..." style="flex:1;min-width:190px;font-family:var(--rui-font-mono);font-size:11.5px;">
+        <select class="p-input" id="oauthTarget" style="width:125px;">
+          <option value="auto">Auto-detect</option>
+          <option value="host">a1 host</option>
+          <option value="workspace">My workspace</option>
+        </select>
+        <button id="oauthBtn" class="p-btn p-btn-primary" type="button" onclick="forwardOauth()">Complete</button>
+      </div>
+      <div id="oauthStatus" style="margin-top:6px;font-size:11.5px;display:none;"></div>
+    </div>
+
+    <div class="util-card">
+      <h3>Sandbox Ports</h3>
+      <p>Expose a service bound to <code>127.0.0.1</code> inside an OpenHands sandbox.</p>
+      <div id="sandboxes" style="font-size:12px;color:var(--rui-text-muted);" aria-busy="true">
+        <div class="rui-skel" style="width:45%;height:12px;margin:4px 0;"></div>
+      </div>
+    </div>
   </div>
 </main>
-<script>
-// Silent SSO Pre-authentication handshake for cloud browser session
-(function() {
-  const ssoEndpoints = [
-    'https://auth.rohan.run.place/portal-sso-init',
-    'https://user.rohan.run.place/auth/sso-login',
-    'https://portainer.rohan.run.place/auth/sso-login',
-    'https://firewall.rohan.run.place/auth/sso-login'
-  ];
-  ssoEndpoints.forEach(url => {
-    fetch(url, { method: 'GET', credentials: 'include', mode: 'no-cors' }).catch(()=>{});
-  });
-})();
 
-function launchGoto() {
-  const val = document.getElementById('quickGoto').value.trim();
-  if (val) window.location.href = '/resolve-goto?keyword=' + encodeURIComponent(val);
+<div class="p-toast" id="pToast" role="status" aria-live="polite"></div>
+
+<script>
+// Silent SSO pre-auth handshake
+['https://auth.rohan.run.place/portal-sso-init','https://user.rohan.run.place/auth/sso-login','https://portainer.rohan.run.place/auth/sso-login','https://firewall.rohan.run.place/auth/sso-login'].forEach(u => {
+  fetch(u, { method: 'GET', credentials: 'include', mode: 'no-cors' }).catch(() => {});
+});
+
+let toastTimer = null;
+function showToast(msg, kind) {
+  const el = document.getElementById('pToast');
+  el.textContent = msg;
+  el.className = 'p-toast show' + (kind ? ' ' + kind : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'p-toast'; }, 2800);
 }
-const el = document.getElementById('sandboxes');
-function esc(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function esc(v) { return String(v || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function launchGoto() {
+  const v = document.getElementById('quickGoto').value.trim();
+  if (v) window.location.href = '/resolve-goto?keyword=' + encodeURIComponent(v);
+}
+
+// ---- Sandboxes ----
 async function load() {
+  const el = document.getElementById('sandboxes');
   try {
-    const response = await fetch('/api/sandboxes');
-    if (!response.ok) throw new Error(await response.text());
-    const data = await response.json();
-    if (!data.sandboxes.length) { el.textContent = 'No OpenHands sandboxes found.'; return; }
-    el.classList.remove('muted');
+    const res = await fetch('/api/sandboxes');
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    if (!data.sandboxes || !data.sandboxes.length) { el.textContent = 'No OpenHands sandboxes found.'; return; }
     el.innerHTML = data.sandboxes.map(s => {
       const ports = s.ports.length
-        ? s.ports.map(p => `<button data-sandbox="${esc(s.name)}" data-port="${p.port}">Open ${p.port}<small>${esc(p.scope)}</small></button>`).join('')
-        : '<span class="muted">no listening ports</span>';
+        ? s.ports.map(p => `<button class="p-btn" style="height:24px;font-size:11px;" data-sandbox="${esc(s.name)}" data-port="${p.port}">Open ${p.port}</button>`).join('')
+        : '<span style="color:var(--rui-text-muted);font-size:11px;">no listening ports</span>';
       return `<div class="sandbox">
-        <div class="sandbox-head"><b>${esc(s.short)}</b><span class="badge">${esc(s.status)}</span></div>
+        <div class="sandbox-head"><span>${esc(s.short)}</span><span class="state-pill state-busy">${esc(s.status)}</span></div>
         <div class="ports">${ports}</div>
-        <div class="custom"><input type="number" min="1024" max="65535" placeholder="port" data-sandbox="${esc(s.name)}"><button class="open-custom" data-sandbox="${esc(s.name)}">Open</button></div>
+        <div class="custom"><input class="p-input" style="height:26px;width:96px;" type="number" min="1024" max="65535" placeholder="port" data-sandbox="${esc(s.name)}"><button class="p-btn open-custom" style="height:26px;font-size:11px;" data-sandbox="${esc(s.name)}">Open</button></div>
       </div>`;
     }).join('');
-    el.querySelectorAll('button[data-port]').forEach(button => {
-      button.onclick = () => expose(button.dataset.sandbox, button.dataset.port);
+    el.querySelectorAll('button[data-port]').forEach(b => { b.onclick = () => expose(b.dataset.sandbox, b.dataset.port); });
+    el.querySelectorAll('.open-custom').forEach(b => {
+      b.onclick = () => { const inp = b.parentElement.querySelector('input'); if (inp.value) expose(b.dataset.sandbox, inp.value); };
     });
-    el.querySelectorAll('.open-custom').forEach(button => {
-      button.onclick = () => {
-        const input = button.parentElement.querySelector('input');
-        if (input.value) expose(button.dataset.sandbox, input.value);
-      };
-    });
-  } catch (error) {
-    el.textContent = 'Failed to load sandboxes: ' + error.message;
+  } catch (err) {
+    el.textContent = 'Failed to load sandboxes: ' + err.message;
   }
 }
 async function expose(sandbox, port) {
-  const response = await fetch(`/api/sandboxes/${encodeURIComponent(sandbox)}/expose/${port}`, {method:'POST'});
-  if (!response.ok) { alert(await response.text()); return; }
-  const data = await response.json();
+  const res = await fetch(`/api/sandboxes/${encodeURIComponent(sandbox)}/expose/${port}`, { method: 'POST' });
+  if (!res.ok) { showToast(await res.text(), 'err'); return; }
+  const data = await res.json();
   window.open(data.url, '_blank', 'noopener');
 }
+
+// ---- OAuth callback forwarder ----
 async function forwardOauth() {
   const input = document.getElementById('oauthUrl');
   const target = document.getElementById('oauthTarget').value;
@@ -1933,50 +2343,67 @@ async function forwardOauth() {
   const url = input.value.trim();
   if (!url) {
     status.style.display = 'block';
-    status.style.color = '#f87171';
-    status.textContent = 'Please paste the http://127.0.0.1:<port>/... callback URL.';
+    status.style.color = 'var(--rui-danger)';
+    status.textContent = 'Paste the http://127.0.0.1:<port>/... callback URL.';
     return;
   }
-  btn.disabled = true;
-  btn.textContent = 'Forwarding...';
-  status.style.display = 'block';
-  status.style.color = 'var(--muted)';
-  status.textContent = 'Sending callback to ' + target + '...';
+  btn.disabled = true; btn.textContent = 'Sending...';
+  status.style.display = 'block'; status.style.color = 'var(--rui-text-muted)';
+  status.textContent = 'Forwarding to ' + target + '...';
   try {
     const res = await fetch('/api/oauth-callback', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({url, target})
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url, target })
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.ok) {
-      status.style.color = '#34d399';
-      status.textContent = '✓ ' + (data.message || 'Authorization successful') + ' (via ' + data.target + ')';
+      status.style.color = 'var(--rui-success)';
+      status.textContent = 'OK · ' + (data.message || 'Authorized') + ' (' + data.target + ')';
       input.value = '';
     } else {
-      status.style.color = '#f87171';
-      status.textContent = '✗ ' + (data.detail || data.error || data.message || ('HTTP ' + res.status));
+      status.style.color = 'var(--rui-danger)';
+      status.textContent = 'Error · ' + (data.detail || data.error || data.message || ('HTTP ' + res.status));
     }
   } catch (err) {
-    status.style.color = '#f87171';
-    status.textContent = '✗ Request failed: ' + err.message;
+    status.style.color = 'var(--rui-danger)';
+    status.textContent = 'Error · ' + err.message;
   } finally {
-    btn.disabled = false;
-    btn.textContent = 'Complete Auth';
+    btn.disabled = false; btn.textContent = 'Complete';
   }
 }
-// ---- site access control (internal-only toggle) ----
-async function loadAccess() {
+
+// ---- Site Access Control (Internal-Only / Public + Multi-Select + Select All + Bulk Actions) ----
+let accessSites = [];
+let accessQuery = '';
+let accessStateFilter = 'all';
+let selectedHosts = new Set();
+let lastCheckedIndex = null;
+
+function getVisibleAccessSites() {
+  const q = accessQuery;
+  return accessSites.filter(s => {
+    if (accessStateFilter === 'internal' && !s.internal) return false;
+    if (accessStateFilter === 'public' && s.internal) return false;
+    if (!q) return true;
+    return s.label.toLowerCase().includes(q) || s.host.toLowerCase().includes(q);
+  });
+}
+
+async function loadAccess(showFeedback) {
   let data;
   try {
-    const res = await fetch('/api/access');
-    if (!res.ok) return;
+    const res = await fetch('/api/access', { credentials: 'include' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     data = await res.json();
-  } catch (e) { return; }
+  } catch (e) {
+    if (showFeedback) showToast('Failed to load access config: ' + e.message, 'err');
+    return;
+  }
   const map = {};
   (data.sites || []).forEach(s => { map[s.host] = s; });
   const gi = document.getElementById('gridInternal');
   const gp = document.getElementById('gridPublic');
+  const isec = document.getElementById('internalSection');
+
   document.querySelectorAll('.tile').forEach(tile => {
     let host = '';
     try { host = new URL(tile.href, location.href).hostname; } catch (e) { return; }
@@ -1988,8 +2415,7 @@ async function loadAccess() {
       if (!badge) {
         badge = document.createElement('span');
         badge.className = 'tile-internal';
-        badge.title = 'Nginx denies all networks except Docker, Tailscale and LAN (internal-only.conf).';
-        badge.textContent = 'Internal only';
+        badge.textContent = 'Internal';
         top.appendChild(badge);
       }
       if (gi && tile.parentElement !== gi) gi.appendChild(tile);
@@ -1998,74 +2424,197 @@ async function loadAccess() {
       if (gp && tile.parentElement !== gp) gp.appendChild(tile);
     }
   });
-  if (data.admin) renderAccess(data.sites || []);
-}
+  if (isec && gi) isec.style.display = gi.querySelectorAll('.tile').length ? '' : 'none';
 
-let accessSites = [];
-let accessQuery = '';
+  if (data.admin) {
+    renderAccess(data.sites || []);
+    if (showFeedback) showToast('Access status refreshed', 'ok');
+  }
+}
 
 function renderAccess(sites) {
   accessSites = sites || [];
+  // Prune removed hosts from selection
+  const valid = new Set(accessSites.map(s => s.host));
+  selectedHosts = new Set(Array.from(selectedHosts).filter(h => valid.has(h)));
+
   const panel = document.getElementById('accessPanel');
-  const body = document.getElementById('accessRows');
-  if (!panel || !body) return;
-  panel.style.display = '';
   const nav = document.getElementById('hdrAccess');
+  if (panel) panel.style.display = '';
   if (nav) nav.style.display = '';
+
   const filter = document.getElementById('accessFilter');
   if (filter && !filter.dataset.wired) {
     filter.dataset.wired = '1';
     filter.oninput = () => { accessQuery = filter.value.trim().toLowerCase(); paintAccessRows(); };
   }
+  document.querySelectorAll('[data-state-filter]').forEach(btn => {
+    if (btn.dataset.wired) return;
+    btn.dataset.wired = '1';
+    btn.onclick = () => {
+      accessStateFilter = btn.dataset.stateFilter;
+      document.querySelectorAll('[data-state-filter]').forEach(b => b.classList.toggle('active', b === btn));
+      paintAccessRows();
+    };
+  });
+  const selAll = document.getElementById('selectAllChk');
+  if (selAll && !selAll.dataset.wired) {
+    selAll.dataset.wired = '1';
+    selAll.onchange = () => {
+      const visible = getVisibleAccessSites();
+      if (selAll.checked) visible.forEach(s => selectedHosts.add(s.host));
+      else visible.forEach(s => selectedHosts.delete(s.host));
+      paintAccessRows();
+    };
+  }
+  paintAccessRows();
+}
+
+function updateBulkUI(visible) {
+  const bar = document.getElementById('bulkBar');
+  const cnt = document.getElementById('bulkCount');
+  const selAll = document.getElementById('selectAllChk');
+  const n = selectedHosts.size;
+  if (cnt) cnt.textContent = `${n} site${n === 1 ? '' : 's'} selected`;
+  if (bar) bar.classList.toggle('show', n > 0);
+  if (selAll) {
+    const visSel = visible.filter(s => selectedHosts.has(s.host)).length;
+    selAll.checked = visible.length > 0 && visSel === visible.length;
+    selAll.indeterminate = visSel > 0 && visSel < visible.length;
+  }
+}
+
+function clearSelection() {
+  selectedHosts.clear();
+  lastCheckedIndex = null;
   paintAccessRows();
 }
 
 function paintAccessRows() {
   const body = document.getElementById('accessRows');
   if (!body) return;
-  const q = accessQuery;
-  const rows = accessSites.filter(s => !q || s.label.toLowerCase().includes(q) || s.host.includes(q));
+  const rows = getVisibleAccessSites();
   const internalCount = accessSites.filter(s => s.internal).length;
+  const publicCount = accessSites.length - internalCount;
   const count = document.getElementById('accessCount');
-  if (count) count.textContent = `${rows.length} of ${accessSites.length} sites\u00b7 ${internalCount} internal only`;
+  if (count) count.textContent = `${rows.length} of ${accessSites.length} · ${internalCount} internal · ${publicCount} public`;
+
   if (!rows.length) {
-    body.innerHTML = '<tr><td colspan="4" class="access-row-state">No site matches this filter.</td></tr>';
+    body.innerHTML = '<tr><td colspan="5" style="padding:18px;text-align:center;color:var(--rui-text-muted);">No site matches this filter.</td></tr>';
+    updateBulkUI(rows);
     return;
   }
-  body.innerHTML = rows.map(s => `<tr>
+  body.innerHTML = rows.map((s, idx) => {
+    const checked = selectedHosts.has(s.host);
+    return `<tr class="${checked ? 'is-selected' : ''}" data-row-host="${esc(s.host)}">
+      <td class="chk-cell"><input type="checkbox" class="row-chk" data-host="${esc(s.host)}" data-idx="${idx}" ${checked ? 'checked' : ''} aria-label="Select ${esc(s.host)}"></td>
       <td class="name-cell">${esc(s.label)}</td>
       <td><a class="target-link" href="https://${esc(s.host)}/" target="_blank" rel="noopener">${esc(s.host)}</a></td>
-      <td class="switch-cell"><label class="switch"><input type="checkbox" data-host="${esc(s.host)}" ${s.internal ? 'checked' : ''} aria-label="Block ${esc(s.host)} to internal networks only"><span class="slider"></span></label></td>
+      <td class="switch-cell"><label class="switch"><input type="checkbox" data-toggle-host="${esc(s.host)}" ${s.internal ? 'checked' : ''} aria-label="Toggle ${esc(s.host)} internal only"><span class="slider"></span></label></td>
       <td class="state-cell" data-state="${esc(s.host)}"><span class="state-pill ${s.internal ? 'state-internal' : 'state-public'}">${s.internal ? 'Internal only' : 'Public'}</span></td>
-    </tr>`).join('');
-  body.querySelectorAll('input[data-host]').forEach(input => { input.onchange = () => toggleAccess(input); });
+    </tr>`;
+  }).join('');
+
+  body.querySelectorAll('.row-chk').forEach(chk => {
+    chk.onclick = (e) => {
+      const idx = parseInt(chk.dataset.idx, 10);
+      const host = chk.dataset.host;
+      if (e.shiftKey && lastCheckedIndex !== null) {
+        const lo = Math.min(lastCheckedIndex, idx);
+        const hi = Math.max(lastCheckedIndex, idx);
+        for (let i = lo; i <= hi; i++) {
+          if (chk.checked) selectedHosts.add(rows[i].host);
+          else selectedHosts.delete(rows[i].host);
+        }
+        paintAccessRows();
+      } else {
+        if (chk.checked) selectedHosts.add(host);
+        else selectedHosts.delete(host);
+        chk.closest('tr').classList.toggle('is-selected', chk.checked);
+        updateBulkUI(rows);
+      }
+      lastCheckedIndex = idx;
+    };
+  });
+
+  body.querySelectorAll('input[data-toggle-host]').forEach(inp => {
+    inp.onchange = () => toggleAccess(inp);
+  });
+  updateBulkUI(rows);
 }
 
 async function toggleAccess(input) {
-  const host = input.dataset.host;
+  const host = input.dataset.toggleHost;
   const want = input.checked;
   const cell = document.querySelector('[data-state="' + host + '"]');
   input.disabled = true;
-  if (cell) cell.innerHTML = '<span class="state-pill state-busy">Saving\u2026</span>';
+  if (cell) cell.innerHTML = '<span class="state-pill state-busy">Saving...</span>';
   try {
     const res = await fetch('/api/access', {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({host: host, internal: want})
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ host, internal: want })
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.detail || ('HTTP ' + res.status));
-    await loadAccess();
+    showToast(`${host} -> ${want ? 'Internal only' : 'Public'}`, 'ok');
+    await loadAccess(false);
   } catch (err) {
     input.checked = !want;
-    if (cell) cell.innerHTML = `<span class="state-pill state-fail" title="${esc(String(err.message)).slice(0, 200)}">Failed</span>`;
+    if (cell) cell.innerHTML = `<span class="state-pill state-fail" title="${esc(err.message)}">Failed</span>`;
+    showToast(`Failed to update ${host}: ${err.message}`, 'err');
   } finally {
     input.disabled = false;
   }
 }
 
+async function bulkSetAccess(internal) {
+  const hosts = Array.from(selectedHosts);
+  if (!hosts.length) return;
+  const bi = document.getElementById('bulkInternalBtn');
+  const bp = document.getElementById('bulkPublicBtn');
+  if (bi) bi.disabled = true;
+  if (bp) bp.disabled = true;
+  hosts.forEach(h => {
+    const cell = document.querySelector('[data-state="' + h + '"]');
+    if (cell) cell.innerHTML = '<span class="state-pill state-busy">Applying...</span>';
+  });
+  try {
+    const res = await fetch('/api/access/bulk', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hosts, internal })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || ('HTTP ' + res.status));
+    const n = (data.changed || []).length;
+    showToast(`Updated ${n} site${n === 1 ? '' : 's'} -> ${internal ? 'Internal only' : 'Public'}`, 'ok');
+    selectedHosts.clear();
+    lastCheckedIndex = null;
+    await loadAccess(false);
+  } catch (err) {
+    showToast('Bulk update failed: ' + err.message, 'err');
+    await loadAccess(false);
+  } finally {
+    if (bi) bi.disabled = false;
+    if (bp) bp.disabled = false;
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement || {}).tagName)) {
+    const f = document.getElementById('accessFilter');
+    if (f && document.getElementById('accessPanel').style.display !== 'none') {
+      e.preventDefault();
+      f.focus();
+    }
+  }
+});
+
 load();
-loadAccess();
+loadAccess(false);
 </script>
 </body>
 </html>
@@ -3857,6 +4406,58 @@ async def api_access_set(request: Request):
     return {"ok": True, "changed": True, "host": host, "internal": internal, "output": result["output"]}
 
 
+@app.post("/api/access/bulk")
+async def api_access_bulk(request: Request):
+    user, groups = await _identity(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="unauthenticated")
+    if not _is_admin(user, groups):
+        raise HTTPException(status_code=403, detail="admins only")
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="bad JSON")
+    raw_hosts = payload.get("hosts")
+    if not isinstance(raw_hosts, list) or not raw_hosts:
+        raise HTTPException(status_code=400, detail="hosts list required")
+    internal = bool(payload.get("internal"))
+    wanted = sorted({str(h or "").strip().lower() for h in raw_hosts if str(h or "").strip()})
+
+    conf = await asyncio.to_thread(_read_nginx_conf)
+    known = {s["host"] for s in parse_access_sites(conf)}
+    unknown = [h for h in wanted if h not in known]
+    if unknown:
+        raise HTTPException(status_code=404, detail=f"unknown site(s): {', '.join(unknown[:5])}")
+
+    new_conf = conf
+    changed = []
+    skipped = []
+    for h in wanted:
+        updated = _set_host_internal(new_conf, h, internal)
+        if updated is not None and updated != new_conf:
+            new_conf = updated
+            changed.append(h)
+        else:
+            skipped.append(h)
+
+    if not changed:
+        return {"ok": True, "changed": [], "skipped": skipped, "internal": internal}
+
+    try:
+        os.makedirs(ACCESS_BACKUP_DIR, exist_ok=True)
+        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+        with open(os.path.join(ACCESS_BACKUP_DIR, f"default.conf.bulk.{stamp}"), "w") as fh:
+            fh.write(conf)
+    except Exception as exc:
+        log.warning("access bulk backup failed: %s", exc)
+
+    result = await asyncio.to_thread(_write_nginx_conf, new_conf)
+    log.info("access bulk count=%d internal=%s by=%s ok=%s", len(changed), internal, user, result["ok"])
+    if not result["ok"]:
+        raise HTTPException(status_code=400, detail=result["output"] or "nginx rejected the config")
+    return {"ok": True, "changed": changed, "skipped": skipped, "internal": internal, "output": result["output"]}
+
+
 @app.api_route("/status", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def status_page(request: Request):
     return HTMLResponse(STATUS_HTML)
@@ -4321,6 +4922,9 @@ async def _identity(request: Request) -> tuple:
     user, groups = request_identity(request)
     if user:
         return user, groups
+    ws = _workspace_session_for_request(request)
+    if ws and not is_disabled(ws["username"]) and lldap_user_exists(ws["username"]):
+        return ws["username"], ws["groups"]
     return await _sso_identity(request)
 
 
