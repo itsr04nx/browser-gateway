@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User Administration · Rohan Run Place</title>
+<link rel="icon" type="image/svg+xml" href="/portal/icons/firewall.svg">
+<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=20261221_global">
+  <script>(function(){try{var c=document.cookie,s=c.indexOf("rui_theme=dark")!==-1?"dark":c.indexOf("rui_theme=light")!==-1?"light":localStorage.getItem("rui-theme"),t=(s==="dark"||s==="light")?s:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<script src="https://ui.rohan.run.place/run-ui.js?v=20261221_global" defer></script>
+<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
+<script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--rui-bg, #f8fafc); color: var(--rui-text, #0f172a); font-size: 13px; }
+  .ua-wrap { width: 100%; max-width: none; margin: 18px 0 34px; padding: 0 24px; }
+  .ua-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .ua-shell { display: grid; grid-template-columns: 225px minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 1120px) {
+    .ua-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ua-shell { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 680px) {
+    .ua-wrap { padding: 0 12px; margin: 12px 0 24px; }
+    .ua-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .hide-sm { display: none; }
+  }
+  .ua-nav-svc {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 8px; transition: background .15s ease;
+  }
+  .ua-nav-svc:hover { background: rgba(255,255,255,0.18); }
+  .ua-nav-svc img { width: 22px; height: 22px; object-fit: contain; border: none; }
+  .ua-side-link {
+    display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 7px;
+    color: var(--rui-text-secondary, #475569); text-decoration: none; font-size: 12.5px; font-weight: 500;
+    border: none; background: transparent; width: 100%; text-align: left; cursor: pointer; font-family: inherit;
+  }
+  .ua-side-link:hover { background: #f1f5f9; color: #0f172a; }
+  .ua-side-link.active { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+  .ua-user-cell { display: flex; align-items: center; gap: 10px; min-width: 220px; }
+  .ua-user-av { width: 34px; height: 34px; border-radius: 9999px; object-fit: cover; flex-shrink: 0; border: 1px solid #e2e8f0; background: #2563eb; }
+  .ua-filterbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: #fff; border: 1px solid var(--rui-border, #e2e8f0); border-radius: 10px;
+    padding: 11px 15px; margin-bottom: 14px;
+  }
+  .ua-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 11px 14px; border-bottom: 1px solid var(--rui-border, #e2e8f0); background: #fcfcfd;
+  }
+  .ua-num { width: 62px; height: 28px; padding: 0 6px; border: 1px solid var(--rui-border, #e2e8f0); border-radius: 6px; font-size: 12px; }
+  .ua-reconcile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .ua-modal-head {
+    padding: 14px 18px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+  }
+  .ua-modal-body { padding: 16px 18px; overflow: auto; flex: 1; }
+  .ua-kv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .ua-kv { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; }
+  .ua-kv-k { font-size: 10.5px; color: #64748b; text-transform: uppercase; font-weight: 700; }
+  .ua-kv-v { font-size: 12.5px; font-weight: 600; margin-top: 2px; word-break: break-all; }
+</style>
+</head>
+<body>
+  <header class="rui-navbar rui-navbar-brand">
+    <a class="rui-brand" href="/admin/offboarding">
+      <div class="rui-brand-logo" style="background:rgba(255,255,255,0.16);padding:4px">
+        <img src="/portal/icons/lldap.svg" width="24" height="24" alt="" style="display:block">
+      </div>
+      <div>
+        <h1 class="rui-brand-title">User Administration</h1>
+        <p class="rui-brand-sub"><span class="rui-dot rui-dot-success"></span> <span id="hdrSub">LLDAP Directory, Workspaces &amp; Offboarding</span></p>
+      </div>
+    </a>
+    <div class="rui-nav-actions">
+      <button class="rui-icon-btn rui-icon-btn-nav" onclick="load()" title="Refresh State" aria-label="Refresh State">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      </button>
+      <a class="ua-nav-svc" href="https://user.rohan.run.place/" target="_blank" title="LLDAP Directory"><img src="/portal/icons/lldap.svg" alt="LLDAP"></a>
+      <a class="ua-nav-svc" href="https://firewall.rohan.run.place/" target="_blank" title="Firewall &amp; AdGuard"><img src="/portal/icons/firewall.svg" alt="AdGuard"></a>
+      <a class="ua-nav-svc" href="https://db.rohan.run.place/" target="_blank" title="Firm DB Explorer"><img src="/portal/icons/db.svg" alt="DB Explorer"></a>
+      <a class="ua-nav-svc" href="https://auth.rohan.run.place/" target="_blank" title="SSO Portal"><img src="/portal/icons/myapps.svg" alt="Portal"></a>
+      <a class="rui-user-badge" href="https://auth.rohan.run.place/whoami" data-rui-user-badge title="View Identity (WhoAmI)">
+        <img class="rui-avatar-img" src="https://auth.rohan.run.place/whoami/avatar" alt="User">
+        <div>
+          <div class="rui-user-name">Loading...</div>
+          <div class="rui-user-role">...</div>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <main class="ua-wrap">
+    <div id="err" class="rui-alert rui-alert-danger rui-mb-3" style="display:none"></div>
+
+    <section class="ua-kpis" id="summary"></section>
+
+    <div class="ua-filterbar">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
+          <input type="checkbox" id="globalSafeSearch" onchange="setGlobalSafeSearch(this.checked)">
+          Global Safe Search (All Users)
+        </label>
+        <span class="rui-text-muted" style="font-size:12px">Per-user <b>Safe Search Exempt</b> overrides this switch. Syncs automatically with AdGuard DNS &amp; Squid.</span>
+      </div>
+      <span class="rui-badge rui-badge-primary">Phase 1 · Reversible Disable + IP Quarantine (Data Retained)</span>
+    </div>
+
+    <div class="ua-shell">
+      <aside class="rui-sidebar">
+        <div class="rui-sidebar-title">Lifecycle Views</div>
+        <button class="ua-side-link active" id="tabBtn-users" onclick="switchView('users')">All Firm Users</button>
+        <button class="ua-side-link" id="tabBtn-reconcile" onclick="switchView('reconcile')">Reconcile Orphans</button>
+        <button class="ua-side-link" id="tabBtn-audit" onclick="switchView('audit')">Lifecycle Audit Log</button>
+
+        <div class="rui-sidebar-title" style="margin-top:14px">Quick Filter</div>
+        <button class="ua-side-link" onclick="quickFilter('all','all')">All Accounts</button>
+        <button class="ua-side-link" onclick="quickFilter('human','all')">Human Employees</button>
+        <button class="ua-side-link" onclick="quickFilter('agent','all')">AI Agents &amp; Service</button>
+        <button class="ua-side-link" onclick="quickFilter('all','disabled')">Disabled / Offboarded</button>
+        <button class="ua-side-link" onclick="quickFilter('all','workspace')">With Browser Session</button>
+      </aside>
+
+      <div style="min-width:0">
+        <section id="view-users" class="rui-card">
+          <div class="ua-toolbar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1">
+              <div class="rui-search-box" style="max-width:320px;flex:1;min-width:200px">
+                <input class="rui-input" id="userSearch" placeholder="Search name, username, email, role, IP..." oninput="page=1;renderUsers()">
+              </div>
+              <select class="rui-select" style="width:auto" id="kindFilter" onchange="page=1;renderUsers()">
+                <option value="all">All Account Types</option>
+                <option value="human">Humans Only</option>
+                <option value="agent">AI Agents Only</option>
+                <option value="service">Service Accounts</option>
+              </select>
+              <select class="rui-select" style="width:auto" id="stateFilter" onchange="page=1;renderUsers()">
+                <option value="all">All States</option>
+                <option value="active">Active</option>
+                <option value="disabled">Disabled</option>
+                <option value="workspace">With Workspace IP</option>
+              </select>
+            </div>
+            <select class="rui-select" style="width:auto" id="pageSize" onchange="page=1;renderUsers()">
+              <option value="15">15 / page</option>
+              <option value="25" selected>25 / page</option>
+              <option value="50">50 / page</option>
+            </select>
+          </div>
+
+          <div class="rui-table-wrap">
+            <table class="rui-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th class="hide-sm">Type &amp; LLDAP</th>
+                  <th>State</th>
+                  <th class="hide-sm">Workspace / IP</th>
+                  <th class="hide-sm">Adult Exempt</th>
+                  <th class="hide-sm">Safe Search Exempt</th>
+                  <th class="hide-sm">Retention &amp; Hold</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users">
+                <tr aria-hidden="true"><td><div class="rui-skel" style="width:140px"></div></td><td><div class="rui-skel" style="width:90px"></div></td><td><div class="rui-skel" style="width:70px"></div></td><td><div class="rui-skel" style="width:60px"></div></td><td><div class="rui-skel" style="width:110px"></div></td><td><div class="rui-skel" style="width:120px"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel" style="width:120px"></div></td><td><div class="rui-skel" style="width:80px"></div></td><td><div class="rui-skel" style="width:70px"></div></td><td><div class="rui-skel" style="width:60px"></div></td><td><div class="rui-skel" style="width:100px"></div></td><td><div class="rui-skel" style="width:120px"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="rui-pagination" id="usersPager" style="padding:10px 14px"></div>
+        </section>
+
+        <section id="view-reconcile" style="display:none">
+          <div class="rui-card">
+            <div class="rui-card-header">
+              <div>
+                <h2 class="rui-card-title">Orphaned Infrastructure Artifacts</h2>
+                <p class="rui-card-subtitle">Sessions, containers, volumes, profiles, or ACLs without a matching LLDAP user. Nothing is deleted automatically.</p>
+              </div>
+            </div>
+            <div class="ua-reconcile-grid" id="reconcile"></div>
+          </div>
+        </section>
+
+        <section id="view-audit" class="rui-card" style="display:none">
+          <div class="rui-card-header">
+            <div>
+              <h2 class="rui-card-title">Lifecycle &amp; Offboarding Audit Trail</h2>
+              <p class="rui-card-subtitle">Immutable record of disable/enable operations, legal holds, and filtering policy changes.</p>
+            </div>
+          </div>
+          <div class="rui-table-wrap">
+            <table class="rui-table">
+              <thead><tr><th>When</th><th>Actor</th><th>Target</th><th>Action</th><th>Detail</th></tr></thead>
+              <tbody id="audit">
+                <tr aria-hidden="true"><td><div class="rui-skel" style="width:160px"></div></td><td><div class="rui-skel" style="width:90px"></div></td><td><div class="rui-skel" style="width:110px"></div></td><td><div class="rui-skel rui-skel-pill" style="height:20px;width:90px"></div></td><td><div class="rui-skel" style="width:220px"></div></td></tr>
+                <tr aria-hidden="true"><td><div class="rui-skel" style="width:150px"></div></td><td><div class="rui-skel" style="width:80px"></div></td><td><div class="rui-skel" style="width:100px"></div></td><td><div class="rui-skel rui-skel-pill" style="height:20px;width:90px"></div></td><td><div class="rui-skel" style="width:200px"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Big Manifest Modal -->
+  <div class="rui-modal-backdrop" id="manifestBackdrop" onclick="if(event.target===this) RunUI.closeModal('#manifestBackdrop')">
+    <div class="rui-modal rui-modal-xl" role="dialog" aria-modal="true">
+      <div class="ua-modal-head">
+        <div>
+          <h3 class="rui-card-title" id="mTitle">User Lifecycle Manifest</h3>
+          <p class="rui-card-subtitle" id="mSub"></p>
+        </div>
+        <button class="rui-icon-btn" onclick="RunUI.closeModal('#manifestBackdrop')" title="Close" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="ua-modal-body" id="mBody"></div>
+    </div>
+  </div>
+
+<script>
+const API = '/admin/offboarding/api';
+const esc = (v) => String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const when = (ts) => ts ? new Date(ts * 1000).toLocaleString() : '—';
+let DATA = null;
+let page = 1;
+
+function showErr(msg) {
+  const el = document.getElementById('err');
+  el.textContent = msg || '';
+  el.style.display = msg ? 'block' : 'none';
+}
+
+async function api(path, options) {
+  const response = await fetch(API + path, Object.assign({ credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }, options || {}));
+  const text = await response.text();
+  let data;
+  try { data = JSON.parse(text); } catch (e) { data = { detail: text }; }
+  if (!response.ok) throw new Error(data.detail || ('HTTP ' + response.status));
+  return data;
+}
+
+async function load() {
+  showErr('');
+  DATA = await api('/state');
+  render();
+}
+
+function switchView(v) {
+  ['users', 'reconcile', 'audit'].forEach(k => {
+    document.getElementById('view-' + k).style.display = (k === v) ? 'block' : 'none';
+    const b = document.getElementById('tabBtn-' + k);
+    if (b) b.classList.toggle('active', k === v);
+  });
+}
+
+function quickFilter(kind, st) {
+  switchView('users');
+  document.getElementById('kindFilter').value = kind;
+  document.getElementById('stateFilter').value = st;
+  page = 1;
+  renderUsers();
+}
+
+function render() {
+  const users = DATA.users || [];
+  const reconcile = DATA.reconcile || {};
+  const counts = {
+    total: users.length,
+    active: users.filter((u) => u.state !== 'disabled').length,
+    disabled: users.filter((u) => u.state === 'disabled').length,
+    workspaces: users.filter((u) => u.has_session).length,
+    orphans: Object.values(reconcile.orphans || {}).reduce((n, list) => n + list.length, 0)
+  };
+  document.getElementById('hdrSub').textContent = `${counts.total} LLDAP & workspace accounts · ${counts.workspaces} active sessions`;
+  document.getElementById('summary').innerHTML = [
+    ['Total Users', counts.total, 'LLDAP + Workspaces'],
+    ['Active', counts.active, 'Permitted SSO'],
+    ['Disabled', counts.disabled, 'Revoked / Quarantined'],
+    ['Workspaces', counts.workspaces, 'Active Browser Sessions'],
+    ['Orphans', counts.orphans, 'Unlinked Artifacts']
+  ].map(([label, value, meta]) => `<div class="rui-kpi-card"><div class="rui-kpi-label">${label}</div><div class="rui-kpi-value">${value}</div><div class="rui-kpi-meta">${meta}</div></div>`).join('');
+
+  const globalSafe = (DATA.filtering && DATA.filtering.safe_search) || {};
+  const globalBox = document.getElementById('globalSafeSearch');
+  if (globalBox) globalBox.checked = !!globalSafe.enabled;
+
+  renderUsers();
+
+  const orphans = reconcile.orphans || {};
+  document.getElementById('reconcile').innerHTML = Object.keys(orphans).map((key) =>
+    `<div class="rui-card" style="padding:12px;margin:0"><div class="rui-user-name">${esc(key)} (${orphans[key].length})</div>` +
+    (orphans[key].length ? orphans[key].map((x) => `<div class="rui-mono" style="margin-top:4px">${esc(x)}</div>`).join('') : '<div class="rui-text-muted" style="margin-top:4px">none</div>') +
+    '</div>'
+  ).join('') +
+  `<div class="rui-card" style="padding:12px;margin:0"><div class="rui-user-name">Without Browser Session (${(reconcile.without_session || []).length})</div>` +
+  ((reconcile.without_session || []).length ? reconcile.without_session.map((x) => `<span class="rui-badge rui-badge-neutral" style="margin:3px 3px 0 0">${esc(x)}</span>`).join('') : '<div class="rui-text-muted">none</div>') + '</div>';
+
+  document.getElementById('audit').innerHTML = (DATA.audit || []).slice(0, 60).map((a) =>
+    `<tr><td class="rui-mono" style="white-space:nowrap">${esc(when(a.ts))}</td><td><b>${esc(a.actor)}</b></td><td><code>${esc(a.target)}</code></td><td><span class="rui-badge rui-badge-primary">${esc(a.action)}</span></td><td class="rui-text-muted">${esc((a.detail || '').slice(0, 220))}</td></tr>`
+  ).join('') || '<tr><td colspan="5" class="rui-text-muted">No entries yet.</td></tr>';
+}
+
+function renderUsers() {
+  const q = (document.getElementById('userSearch')?.value || '').trim().toLowerCase();
+  const kf = document.getElementById('kindFilter')?.value || 'all';
+  const sf = document.getElementById('stateFilter')?.value || 'all';
+  const ps = Number(document.getElementById('pageSize')?.value || 25);
+
+  const filtered = (DATA.users || []).filter((u) => {
+    if (kf !== 'all' && u.kind !== kf) return false;
+    if (sf === 'active' && u.state === 'disabled') return false;
+    if (sf === 'disabled' && u.state !== 'disabled') return false;
+    if (sf === 'workspace' && !u.has_session) return false;
+    if (q) {
+      const hay = `${u.username} ${u.full_name} ${u.email} ${u.role} ${u.ip} ${(u.groups||[]).join(' ')}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const meta = RunUI.paginate(filtered, page, ps);
+  page = meta.page;
+
+  document.getElementById('users').innerHTML = meta.items.map((u) => {
+    const disabled = u.state === 'disabled';
+    const cBadge = u.container === 'running' ? 'rui-badge-success' : 'rui-badge-neutral';
+    const kindBadge = u.kind === 'agent' ? 'rui-badge-primary' : (u.kind === 'service' ? 'rui-badge-warning' : 'rui-badge-neutral');
+    return `<tr>
+      <td>
+        <div class="ua-user-cell">
+          <img class="ua-user-av" src="${esc(u.avatar_url)}" alt="${esc(u.username)}">
+          <div style="min-width:0">
+            <div style="font-weight:700">${esc(u.full_name || u.username)} <span class="rui-text-muted rui-mono" style="font-weight:400">@${esc(u.username)}</span></div>
+            <div style="font-size:11.5px;color:#64748b">${esc(u.role || '—')} ${u.email ? '· ' + esc(u.email) : ''}</div>
+          </div>
+        </div>
+      </td>
+      <td class="hide-sm">
+        <span class="rui-badge ${kindBadge}">${esc(u.kind)}</span>
+        ${u.in_lldap ? '<span class="rui-badge rui-badge-success">LLDAP</span>' : '<span class="rui-badge rui-badge-danger">orphan</span>'}
+      </td>
+      <td>
+        <span class="rui-badge ${disabled ? 'rui-badge-danger' : 'rui-badge-success'}">${esc(u.state)}</span>
+        ${u.legal_hold ? '<div style="margin-top:3px"><span class="rui-badge rui-badge-warning">legal hold</span></div>' : ''}
+      </td>
+      <td class="hide-sm">
+        ${u.has_session ? `<code>${esc(u.ip)}</code>` : '<span class="rui-text-muted">No session</span>'}
+        <div style="margin-top:3px"><span class="rui-badge ${cBadge}">${esc(u.container)}</span></div>
+      </td>
+      <td class="hide-sm"><input type="checkbox" ${u.adult_exempt ? 'checked' : ''} onchange="setPolicy('${esc(u.username)}', this.checked, ${u.safe_search_exempt ? 'true' : 'false'})"></td>
+      <td class="hide-sm"><input type="checkbox" ${u.safe_search_exempt ? 'checked' : ''} onchange="setPolicy('${esc(u.username)}', ${u.adult_exempt ? 'true' : 'false'}, this.checked)"></td>
+      <td class="hide-sm">
+        <div style="display:flex;align-items:center;gap:6px">
+          <input class="ua-num" type="number" min="0" value="${esc(u.retention_days)}" onchange="setHold('${esc(u.username)}', this.value, ${u.legal_hold ? 'true' : 'false'})">
+          <label style="font-size:11.5px;color:#64748b;display:inline-flex;align-items:center;gap:4px"><input type="checkbox" ${u.legal_hold ? 'checked' : ''} onchange="setHold('${esc(u.username)}', ${u.retention_days}, this.checked)"> hold</label>
+        </div>
+      </td>
+      <td>
+        <div class="rui-icon-actions">
+          <button class="rui-icon-btn" title="Inspect Manifest" aria-label="Manifest" onclick="manifest('${esc(u.username)}')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+          </button>
+          ${disabled
+            ? `<button class="rui-btn rui-btn-success rui-btn-sm" onclick="act('${esc(u.username)}','enable')">Enable</button>`
+            : `<button class="rui-btn rui-btn-danger rui-btn-sm" onclick="act('${esc(u.username)}','disable')">Disable</button>`}
+        </div>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" class="rui-text-muted" style="text-align:center;padding:24px">No users match current filter.</td></tr>';
+
+  RunUI.renderPagination('#usersPager', meta, (np) => { page = np; renderUsers(); });
+}
+
+async function act(user, mode) {
+  const reason = prompt((mode === 'disable' ? 'Disable ' : 'Enable ') + user + ' — reason (recorded in the audit log):', '');
+  if (reason === null) return;
+  if (!confirm(mode.toUpperCase() + ' ' + user + '? This is reversible for disable; data is retained.')) return;
+  try { await api('/user/' + encodeURIComponent(user), { method: 'POST', body: JSON.stringify({ mode: mode, reason: reason }) }); RunUI.toast('Updated ' + user); await load(); }
+  catch (e) { showErr(e.message); }
+}
+
+async function setGlobalSafeSearch(enabled) {
+  try { await api('/filtering', { method: 'POST', body: JSON.stringify({ safe_search: enabled }) }); RunUI.toast('Global Safe Search updated'); await load(); }
+  catch (e) { showErr(e.message); }
+}
+
+async function setPolicy(user, adult, safe) {
+  try { await api('/user/' + encodeURIComponent(user) + '/policy', { method: 'POST', body: JSON.stringify({ adult_exempt: adult, safe_search_exempt: safe }) }); RunUI.toast('Policy saved for ' + user); await load(); }
+  catch (e) { showErr(e.message); }
+}
+
+async function setHold(user, days, legal) {
+  try { await api('/user/' + encodeURIComponent(user) + '/hold', { method: 'POST', body: JSON.stringify({ retention_days: Number(days), legal_hold: legal }) }); RunUI.toast('Retention updated for ' + user); await load(); }
+  catch (e) { showErr(e.message); }
+}
+
+async function manifest(user) {
+  try {
+    const data = await api('/manifest/' + encodeURIComponent(user));
+    const m = data.manifest || {};
+    const ll = m.lldap || {};
+    document.getElementById('mTitle').textContent = `${ll.display_name || user} (@${user})`;
+    document.getElementById('mSub').textContent = `${ll.role || 'Account'} · State: ${m.state}`;
+    document.getElementById('mBody').innerHTML = `
+      <div class="ua-kv-grid">
+        <div class="ua-kv"><div class="ua-kv-k">Account State</div><div class="ua-kv-v">${esc(m.state)} (retention ${m.retention_days}d · hold=${m.legal_hold})</div></div>
+        <div class="ua-kv"><div class="ua-kv-k">LLDAP Email</div><div class="ua-kv-v">${esc(ll.email || '—')}</div></div>
+        <div class="ua-kv"><div class="ua-kv-k">LLDAP Role</div><div class="ua-kv-v">${esc(ll.role || '—')}</div></div>
+        <div class="ua-kv"><div class="ua-kv-k">Container</div><div class="ua-kv-v">${esc((m.container||{}).name)} (${esc((m.container||{}).state)})</div></div>
+        <div class="ua-kv"><div class="ua-kv-k">Volume</div><div class="ua-kv-v">${esc((m.volume||{}).name)} (exists=${(m.volume||{}).exists})</div></div>
+        <div class="ua-kv"><div class="ua-kv-k">Session IP</div><div class="ua-kv-v">${esc((m.session||{}).ip || 'none')}</div></div>
+        <div class="ua-kv"><div class="ua-kv-k">Profile Dir</div><div class="ua-kv-v">${esc((m.profile||{}).path)} (${(m.profile||{}).exists})</div></div>
+        <div class="ua-kv"><div class="ua-kv-k">Squid ACL</div><div class="ua-kv-v">${esc((m.squid_acl||{}).path)} (${(m.squid_acl||{}).exists})</div></div>
+      </div>
+      <div style="margin-bottom:12px">
+        <div class="ua-kv-k" style="margin-bottom:4px">LLDAP Groups (${(ll.groups||[]).length})</div>
+        <div>${(ll.groups||[]).map(g=>`<span class="rui-badge rui-badge-primary" style="margin:2px">${esc(g)}</span>`).join('') || '<span class="rui-text-muted">None</span>'}</div>
+      </div>
+      <div class="ua-kv-k" style="margin-bottom:4px">Raw Manifest JSON</div>
+      <pre style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-size:12px;overflow:auto">${esc(JSON.stringify(m, null, 2))}</pre>
+    `;
+    RunUI.openModal('#manifestBackdrop');
+  } catch (e) { showErr(e.message); }
+}
+
+window.addEventListener('keydown', e => { if (e.key === 'Escape') RunUI.closeModal('#manifestBackdrop'); });
+window.addEventListener('DOMContentLoaded', () => load().catch((e) => showErr(e.message)));
+</script>
+</body>
+</html>

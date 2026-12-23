@@ -9,6 +9,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app.py .
+COPY gateway ./gateway
+COPY templates ./templates
 
 EXPOSE 8080 53/udp 53/tcp
 
