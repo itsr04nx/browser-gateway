@@ -3,6 +3,11 @@ from __future__ import annotations
 
 from typing import Optional
 import asyncio
+import dns.message
+import dns.query
+import dns.rdataclass
+import dns.rdatatype
+import dns.rcode
 import dns.rrset
 
 from .config import EXTRA_HOSTS, GATEWAY_IP, NGINX_IP, log
