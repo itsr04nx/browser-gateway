@@ -7,11 +7,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="https://ui.rohan.run.place/brand/assets/user/favicon-32.png">
   <link rel="icon" type="image/x-icon" href="https://ui.rohan.run.place/brand/assets/user/favicon.ico">
   <link rel="apple-touch-icon" sizes="180x180" href="https://ui.rohan.run.place/brand/assets/user/apple-touch-icon.png">
-<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=20261221_global">
+<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=20261223_global2">
   <script>(function(){try{var c=document.cookie,s=c.indexOf("rui_theme=dark")!==-1?"dark":c.indexOf("rui_theme=light")!==-1?"light":localStorage.getItem("rui-theme"),t=(s==="dark"||s==="light")?s:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
-<script src="https://ui.rohan.run.place/run-ui.js?v=20261221_global" defer></script>
-<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui-loader.css?v=20261219">
-<script src="https://ui.rohan.run.place/run-ui-loader.js?v=20261219" defer></script>
+<script src="https://ui.rohan.run.place/run-ui.js?v=20261223_global2" defer></script>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--rui-bg, #f8fafc); color: var(--rui-text, #0f172a); font-size: 13px; }
@@ -62,6 +60,47 @@
   .ua-kv { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; }
   .ua-kv-k { font-size: 10.5px; color: #64748b; text-transform: uppercase; font-weight: 700; }
   .ua-kv-v { font-size: 12.5px; font-weight: 600; margin-top: 2px; word-break: break-all; }
+
+  /* Matte Black & Light theme parity for User Administration */
+  .rui-navbar-brand .rui-theme-toggle { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); color: #fff; }
+  .rui-navbar-brand .rui-theme-toggle:hover { background: rgba(255,255,255,0.24); color: #fff; }
+  html[data-theme="dark"] .rui-navbar-brand .rui-theme-toggle { background: var(--rui-surface-subtle,#141419); border-color: var(--rui-border,#22222c); color: var(--rui-text,#f4f4f6); }
+  html[data-theme="dark"] body { background: var(--rui-bg,#050507) !important; color: var(--rui-text,#f4f4f6) !important; }
+  html[data-theme="dark"] .ua-filterbar,
+  html[data-theme="dark"] .ua-kv,
+  html[data-theme="dark"] .rui-card,
+  html[data-theme="dark"] .rui-sidebar {
+    background: var(--rui-surface,#0c0c10) !important;
+    border-color: var(--rui-border,#22222c) !important;
+    color: var(--rui-text,#f4f4f6) !important;
+  }
+  html[data-theme="dark"] .ua-toolbar,
+  html[data-theme="dark"] .ua-modal-head {
+    background: var(--rui-surface-subtle,#141419) !important;
+    border-color: var(--rui-border,#22222c) !important;
+    color: var(--rui-text,#f4f4f6) !important;
+  }
+  html[data-theme="dark"] .ua-modal-body {
+    background: var(--rui-surface,#0c0c10) !important;
+    color: var(--rui-text,#f4f4f6) !important;
+  }
+  html[data-theme="dark"] .ua-side-link { color: var(--rui-text-secondary,#c2c2cc) !important; }
+  html[data-theme="dark"] .ua-side-link:hover { background: var(--rui-surface-subtle,#141419) !important; color: var(--rui-text,#f4f4f6) !important; }
+  html[data-theme="dark"] .ua-side-link.active { background: var(--rui-primary-soft,rgba(59,130,246,0.16)) !important; color: #93c5fd !important; }
+  html[data-theme="dark"] .ua-kv-k { color: var(--rui-text-muted,#8a8a98) !important; }
+  html[data-theme="dark"] .ua-kv-v { color: var(--rui-text,#f4f4f6) !important; }
+  html[data-theme="dark"] .ua-num,
+  html[data-theme="dark"] input,
+  html[data-theme="dark"] select,
+  html[data-theme="dark"] textarea {
+    background: var(--rui-code-bg,#09090c) !important;
+    border-color: var(--rui-border,#22222c) !important;
+    color: var(--rui-text,#f4f4f6) !important;
+  }
+  html[data-theme="dark"] .ua-user-av { border-color: var(--rui-border-hover,#343444) !important; }
+  html[data-theme="dark"] .rui-table th { background: var(--rui-surface-subtle,#141419) !important; color: var(--rui-text-muted,#8a8a98) !important; border-color: var(--rui-border,#22222c) !important; }
+  html[data-theme="dark"] .rui-table td { color: var(--rui-text,#f4f4f6) !important; border-color: var(--rui-border,#22222c) !important; }
+  html[data-theme="dark"] .rui-table tbody tr:hover td { background: var(--rui-surface-hover,#1b1b22) !important; }
 </style>
 </head>
 <body>
