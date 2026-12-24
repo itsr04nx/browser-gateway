@@ -356,6 +356,10 @@ def create_container(user: str, ip: str) -> None:
         mounts=[
             Mount(target=f"/home/{user}", source=f"{name}-config", type="volume", read_only=False),
         ],
+        # Performance: BBR congestion control for the streaming netns + tmpfs
+        # scratch space so the browser and encoder never block on disk I/O.
+        sysctls={"net.ipv4.tcp_congestion_control": "bbr"},
+        tmpfs={"/tmp": {"size": "512M"}},
         extra_hosts=all_hosts,
         dns=[GATEWAY_IP, "172.30.0.5"],
         shm_size="1g",
