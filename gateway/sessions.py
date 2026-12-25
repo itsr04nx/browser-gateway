@@ -359,7 +359,7 @@ def create_container(user: str, ip: str) -> None:
         # Performance: BBR congestion control for the streaming netns + tmpfs
         # scratch space so the browser and encoder never block on disk I/O.
         sysctls={"net.ipv4.tcp_congestion_control": "bbr"},
-        tmpfs={"/tmp": {"size": "512M"}},
+        tmpfs={"/tmp": "size=512m,mode=1777"},
         extra_hosts=all_hosts,
         dns=[GATEWAY_IP, "172.30.0.5"],
         shm_size="1g",
