@@ -339,6 +339,9 @@ def create_container(user: str, ip: str) -> None:
             "PIXELFLUX_WAYLAND": "true",
             "no_proxy": "localhost,127.0.0.1,172.30.0.0/24,172.31.0.0/24,172.18.0.0/16,rohan.run.place,*.rohan.run.place",
             "NO_PROXY": "localhost,127.0.0.1,172.30.0.0/24,172.31.0.0/24,172.18.0.0/16,rohan.run.place,*.rohan.run.place",
+            # Default shared Antigravity CLI path for opencode-agy-auth; users with
+            # a writable ~/.gemini/bin/agy keep preferring it via /etc/profile.d.
+            "OPENCODE_AGY_PATH": "/usr/local/bin/agy",
         },
         volumes={
             f"{name}-config": {"bind": "/config", "mode": "rw"},
@@ -352,6 +355,11 @@ def create_container(user: str, ip: str) -> None:
             # see workspace-identity-init.sh for the desktop launcher.
             "/opt/freebuff": {"bind": "/opt/freebuff", "mode": "ro"},
             "/opt/freebuff/freebuff-wrapper": {"bind": "/usr/local/bin/freebuff", "mode": "ro"},
+            # Shared Colab MCP (Python 3.15 + venv) and Antigravity CLI binary
+            # (binary only; no shared tokens). Config is merged in workspace-identity-init.sh.
+            "/opt/colab-mcp": {"bind": "/opt/colab-mcp", "mode": "ro"},
+            "/opt/colab-mcp/colab-mcp-wrapper": {"bind": "/usr/local/bin/colab-mcp", "mode": "ro"},
+            "/opt/agy/agy": {"bind": "/usr/local/bin/agy", "mode": "ro"},
         },
         mounts=[
             Mount(target=f"/home/{user}", source=f"{name}-config", type="volume", read_only=False),
@@ -459,6 +467,9 @@ def container_is_stale(container) -> bool:
     }
     if f"/home/{owner}" not in mount_targets:
         return True
+    for required_mount in ("/usr/local/bin/colab-mcp", "/usr/local/bin/agy"):
+        if required_mount not in mount_targets:
+            return True
     for key in ("SELKIES_MANUAL_RESOLUTION", "SELKIES_MANUAL_WIDTH", "SELKIES_MANUAL_HEIGHT"):
         if env.get(key) not in (None, "", "0", "false", "False"):
             return True
