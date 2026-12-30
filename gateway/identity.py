@@ -11,7 +11,7 @@ import time
 import uuid
 
 from . import state
-from .config import AUTHELIA_URL, LLDAP_DB_PATH, NGINX_IP, OFFBOARD_DEFAULT_RETENTION_DAYS, log
+from .config import AUTHELIA_URL, LLDAP_DB_PATH, NGINX_IP, NO_SELKIES_GROUPS, OFFBOARD_DEFAULT_RETENTION_DAYS, log
 from .db import execute, query
 from .sessions import sanitize
 
@@ -64,6 +64,32 @@ def lldap_users() -> Optional[set]:
             conn.close()
     except Exception:
         return None
+
+
+def lldap_user_groups(user: str) -> set:
+    try:
+        conn = sqlite3.connect(f"file:{LLDAP_DB_PATH}?mode=ro", uri=True, timeout=5.0)
+        try:
+            return {
+                row[0].lower()
+                for row in conn.execute(
+                    "SELECT g.lowercase_display_name FROM memberships m "
+                    "JOIN groups g ON g.group_id = m.group_id "
+                    "WHERE lower(m.user_id) = lower(?)",
+                    (user,),
+                )
+            }
+        finally:
+            conn.close()
+    except Exception:
+        return set()
+
+
+def no_selkies_workspace(user: str, groups_hdr: str = "") -> bool:
+    names = {g.strip().lower() for g in (groups_hdr or "").split(",") if g.strip()}
+    if names & NO_SELKIES_GROUPS:
+        return True
+    return bool(lldap_user_groups(user) & NO_SELKIES_GROUPS)
 
 
 def lldap_user_exists(user: str) -> bool:

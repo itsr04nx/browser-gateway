@@ -113,6 +113,15 @@ ALLOWED_GROUPS = {
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
 
 
+# LLDAP groups whose members must never get a Selkies workspace
+# (service and agent accounts). Deny wins over ALLOWED_GROUPS.
+NO_SELKIES_GROUPS = {
+    g.strip().lower()
+    for g in os.getenv("NO_SELKIES_GROUPS", "no-selkies-workspace").split(",")
+    if g.strip()
+}
+
+
 ADGUARD_USER = os.getenv("ADGUARD_USER", "admin")
 
 

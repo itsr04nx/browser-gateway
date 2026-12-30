@@ -19,11 +19,11 @@ import time
 import urllib.parse
 
 from . import state
-from .config import ADMIN_TOKEN, ALLOWED_GROUPS, AUTHELIA_URL, BLOCKED_PORTS, BROWSER_NET, INTERNAL_NET, MAX_SESSIONS, OPENCODE_FAIL_TTL, OPENCODE_OWNER, OPENCODE_PORT, OPENCODE_READY_TIMEOUT, OPENCODE_READY_TTL, SANDBOX_PREFIX, SHARE_ALLOWED_GROUPS, SHARE_DEFAULT_TTL, SHARE_MAX_TTL, SHARE_MIN_TTL, SHARE_SECRET, _opencode_executor, _opencode_fail_reason, _opencode_fail_until, _opencode_ready_ip, _opencode_ready_lock, _opencode_ready_until, log
+from .config import ADMIN_TOKEN, ALLOWED_GROUPS, AUTHELIA_URL, NO_SELKIES_GROUPS, BLOCKED_PORTS, BROWSER_NET, INTERNAL_NET, MAX_SESSIONS, OPENCODE_FAIL_TTL, OPENCODE_OWNER, OPENCODE_PORT, OPENCODE_READY_TIMEOUT, OPENCODE_READY_TTL, SANDBOX_PREFIX, SHARE_ALLOWED_GROUPS, SHARE_DEFAULT_TTL, SHARE_MAX_TTL, SHARE_MIN_TTL, SHARE_SECRET, _opencode_executor, _opencode_fail_reason, _opencode_fail_until, _opencode_ready_ip, _opencode_ready_lock, _opencode_ready_until, log
 from .db import CapacityError, execute, query
 from .shares import SHARE_MODES, TokenSyncNotSecure, _share_audit, _touch_share, invalidate_token_sync, normalize_share_mode, owner_token, send_share_email, share_id_hash, share_url, sync_tokens
 from .sessions import container_ip_on, dc, ensure_session, listening_ports, lock_for, recreate_container, running_sessions, sanitize, scope_of
-from .identity import OPENCODE_ALLOWED_GROUPS, _workspace_headers, _workspace_session_for_request, check_origin, is_disabled, lldap_user_exists, request_identity
+from .identity import OPENCODE_ALLOWED_GROUPS, _workspace_headers, _workspace_session_for_request, check_origin, is_disabled, lldap_user_exists, no_selkies_workspace, request_identity
 
 router = APIRouter()
 
@@ -462,6 +462,12 @@ async def authorize(request: Request):
         for group in groups_hdr.split(",")
         if group.strip()
     }
+    if groups & NO_SELKIES_GROUPS or no_selkies_workspace(user, groups_hdr):
+        log.info("denied no-selkies %s groups=%s", user, sorted(groups))
+        return Response(
+            status_code=403,
+            content="service and agent accounts do not get Selkies workspaces",
+        )
     if not (groups & ALLOWED_GROUPS):
         log.info("denied %s groups=%s", user, sorted(groups))
         return Response(status_code=403)
@@ -501,6 +507,7 @@ async def status():
     return {
         "max_sessions": MAX_SESSIONS,
         "allowed_groups": sorted(ALLOWED_GROUPS),
+        "no_selkies_groups": sorted(NO_SELKIES_GROUPS),
         "sessions": [dict(row) for row in rows],
     }
 
@@ -727,6 +734,8 @@ async def workspace_control(action: str, request: Request):
                 raise HTTPException(status_code=503, detail=f"restart failed: {exc}")
         try:
             upstream = await ensure_session(user)
+        except PermissionError as exc:
+            raise HTTPException(status_code=403, detail=str(exc))
         except CapacityError as exc:
             raise HTTPException(status_code=429, detail=str(exc))
         except Exception as exc:
@@ -768,6 +777,8 @@ async def provision(username: str, request: Request):
         raise HTTPException(status_code=400, detail="bad username")
     try:
         upstream = await ensure_session(user)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
     except CapacityError as exc:
         raise HTTPException(status_code=429, detail=str(exc))
     except Exception as exc:

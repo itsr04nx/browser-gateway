@@ -539,6 +539,7 @@ async def wait_healthy(ip: str, timeout: int = 120) -> bool:
 async def ensure_session(user: str, groups: str = "admins,apps-all,ai-dev-core,browser", authelia_cookie: str = "") -> str:
     from .identity import is_disabled
     from .identity import lldap_user_exists
+    from .identity import no_selkies_workspace
     from .routes_admin import render_policy_ips
     name = f"ff-{user}"
     async with lock_for(user):
@@ -546,6 +547,11 @@ async def ensure_session(user: str, groups: str = "admins,apps-all,ai-dev-core,b
             raise PermissionError(f"{user} is disabled")
         if not lldap_user_exists(user):
             raise PermissionError(f"{user} no longer exists in LLDAP")
+        if no_selkies_workspace(user, groups):
+            raise PermissionError(
+                f"{user} is in a no-selkies-workspace group; "
+                "service and agent accounts do not get Selkies workspaces"
+            )
         try:
             container = await asyncio.to_thread(dc().containers.get, name)
         except NotFound:
