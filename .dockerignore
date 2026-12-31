@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.git/
+__pycache__/
+*.bak
+*.bak*
+*.pre-*
+access-backups/
+.env
+.env.*

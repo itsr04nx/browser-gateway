@@ -17,7 +17,7 @@ import sqlite3
 import time
 import urllib.parse
 
-from .config import load_template
+from .config import load_template, ui_html
 from .config import ADGUARD_PASS, ADGUARD_USER, ADMIN_IPS_FILE, ADULT_EXEMPT_IPS_FILE, LLDAP_DB_PATH, OFFBOARD_DEFAULT_RETENTION_DAYS, PROFILES_DIR, SQUID_CONTAINER, SQUID_USERS_DIR, log
 from .db import execute, query
 from .shares import invalidate_token_sync
@@ -502,7 +502,7 @@ async def offboarding_page(request: Request):
             f"<h1>{exc.status_code}</h1><p>{html.escape(str(exc.detail))}</p>",
             status_code=exc.status_code,
         )
-    return HTMLResponse(OFFBOARDING_HTML)
+    return HTMLResponse(ui_html("offboarding", OFFBOARDING_HTML))
 
 
 @router.get("/admin/offboarding/api/avatar/{target_user}")

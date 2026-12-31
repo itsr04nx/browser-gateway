@@ -17,3 +17,5 @@ logs/
 *.pem
 *.crt
 access-backups/
+node_modules/
+dist/

@@ -1,0 +1,93 @@
+/* React root/fragment wrappers must not affect the legacy body layout. */
+#root{display:contents}
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--rui-bg, #f8fafc); color: var(--rui-text, #0f172a); font-size: 13px; }
+  .ua-wrap { width: 100%; max-width: none; margin: 18px 0 34px; padding: 0 24px; }
+  .ua-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .ua-shell { display: grid; grid-template-columns: 225px minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 1120px) {
+    .ua-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ua-shell { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 680px) {
+    .ua-wrap { padding: 0 12px; margin: 12px 0 24px; }
+    .ua-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .hide-sm { display: none; }
+  }
+  .ua-nav-svc {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 8px; transition: background .15s ease;
+  }
+  .ua-nav-svc:hover { background: rgba(255,255,255,0.18); }
+  .ua-nav-svc img { width: 22px; height: 22px; object-fit: contain; border: none; }
+  .ua-side-link {
+    display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 7px;
+    color: var(--rui-text-secondary, #475569); text-decoration: none; font-size: 12.5px; font-weight: 500;
+    border: none; background: transparent; width: 100%; text-align: left; cursor: pointer; font-family: inherit;
+  }
+  .ua-side-link:hover { background: #f1f5f9; color: #0f172a; }
+  .ua-side-link.active { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+  .ua-user-cell { display: flex; align-items: center; gap: 10px; min-width: 220px; }
+  .ua-user-av { width: 34px; height: 34px; border-radius: 9999px; object-fit: cover; flex-shrink: 0; border: 1px solid #e2e8f0; background: #2563eb; }
+  .ua-filterbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: #fff; border: 1px solid var(--rui-border, #e2e8f0); border-radius: 10px;
+    padding: 11px 15px; margin-bottom: 14px;
+  }
+  .ua-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 11px 14px; border-bottom: 1px solid var(--rui-border, #e2e8f0); background: #fcfcfd;
+  }
+  .ua-num { width: 62px; height: 28px; padding: 0 6px; border: 1px solid var(--rui-border, #e2e8f0); border-radius: 6px; font-size: 12px; }
+  .ua-reconcile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .ua-modal-head {
+    padding: 14px 18px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+  }
+  .ua-modal-body { padding: 16px 18px; overflow: auto; flex: 1; }
+  .ua-kv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .ua-kv { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; }
+  .ua-kv-k { font-size: 10.5px; color: #64748b; text-transform: uppercase; font-weight: 700; }
+  .ua-kv-v { font-size: 12.5px; font-weight: 600; margin-top: 2px; word-break: break-all; }
+
+  /* Matte Black & Light theme parity for User Administration */
+  .rui-navbar-brand .rui-theme-toggle { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); color: #fff; }
+  .rui-navbar-brand .rui-theme-toggle:hover { background: rgba(255,255,255,0.24); color: #fff; }
+  html[data-theme="dark"] .rui-navbar-brand .rui-theme-toggle { background: var(--rui-surface-subtle,#141419); border-color: var(--rui-border,#22222c); color: var(--rui-text,#f4f4f6); }
+  html[data-theme="dark"] body { background: var(--rui-bg,#050507) !important; color: var(--rui-text,#f4f4f6) !important; }
+  html[data-theme="dark"] .ua-filterbar,
+  html[data-theme="dark"] .ua-kv,
+  html[data-theme="dark"] .rui-card,
+  html[data-theme="dark"] .rui-sidebar {
+    background: var(--rui-surface,#0c0c10) !important;
+    border-color: var(--rui-border,#22222c) !important;
+    color: var(--rui-text,#f4f4f6) !important;
+  }
+  html[data-theme="dark"] .ua-toolbar,
+  html[data-theme="dark"] .ua-modal-head {
+    background: var(--rui-surface-subtle,#141419) !important;
+    border-color: var(--rui-border,#22222c) !important;
+    color: var(--rui-text,#f4f4f6) !important;
+  }
+  html[data-theme="dark"] .ua-modal-body {
+    background: var(--rui-surface,#0c0c10) !important;
+    color: var(--rui-text,#f4f4f6) !important;
+  }
+  html[data-theme="dark"] .ua-side-link { color: var(--rui-text-secondary,#c2c2cc) !important; }
+  html[data-theme="dark"] .ua-side-link:hover { background: var(--rui-surface-subtle,#141419) !important; color: var(--rui-text,#f4f4f6) !important; }
+  html[data-theme="dark"] .ua-side-link.active { background: var(--rui-primary-soft,rgba(59,130,246,0.16)) !important; color: #93c5fd !important; }
+  html[data-theme="dark"] .ua-kv-k { color: var(--rui-text-muted,#8a8a98) !important; }
+  html[data-theme="dark"] .ua-kv-v { color: var(--rui-text,#f4f4f6) !important; }
+  html[data-theme="dark"] .ua-num,
+  html[data-theme="dark"] input,
+  html[data-theme="dark"] select,
+  html[data-theme="dark"] textarea {
+    background: var(--rui-code-bg,#09090c) !important;
+    border-color: var(--rui-border,#22222c) !important;
+    color: var(--rui-text,#f4f4f6) !important;
+  }
+  html[data-theme="dark"] .ua-user-av { border-color: var(--rui-border-hover,#343444) !important; }
+  html[data-theme="dark"] .rui-table th { background: var(--rui-surface-subtle,#141419) !important; color: var(--rui-text-muted,#8a8a98) !important; border-color: var(--rui-border,#22222c) !important; }
+  html[data-theme="dark"] .rui-table td { color: var(--rui-text,#f4f4f6) !important; border-color: var(--rui-border,#22222c) !important; }
+  html[data-theme="dark"] .rui-table tbody tr:hover td { background: var(--rui-surface-hover,#1b1b22) !important; }

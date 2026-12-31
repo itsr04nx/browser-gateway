@@ -310,8 +310,21 @@ DEFAULT_GOTOS = [
 
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
+DIST_DIR = Path(__file__).resolve().parent.parent / "dist"
 
 
 def load_template(name: str) -> str:
     return (TEMPLATES_DIR / name).read_text(encoding="utf-8")
+
+
+def ui_html(page: str, fallback: str) -> str:
+    """React+Vite build (dist/<page>.html) when present, else legacy template.
+
+    Read per request so removing dist/ is an instant UI rollback with no
+    container restart. Auth/SSO/workspace logic is untouched either way.
+    """
+    try:
+        return (DIST_DIR / f"{page}.html").read_text(encoding="utf-8")
+    except OSError:
+        return fallback
 

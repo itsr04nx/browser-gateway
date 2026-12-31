@@ -1,0 +1,128 @@
+
+<header class="goto-nav">
+  <a class="goto-brand" href="/">
+    <span class="goto-brand-icon" aria-hidden="true">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    </span>
+    <span class="goto-brand-title">In-House DNS &amp; Gotos</span>
+    <span class="goto-brand-sub">goto.rohan.run.place</span>
+  </a>
+  <div class="nav-right">
+    <a class="nav-link hide-sm" href="https://myapps.rohan.run.place/">MyApps</a>
+    <a class="nav-link hide-sm" href="https://internal.rohan.run.place/docs">Docs</a>
+    <a class="nav-link hide-sm" href="https://repo.rohan.run.place/">Repos</a>
+    <a class="nav-link hide-sm" href="https://auth.rohan.run.place/">SSO</a>
+    <button type="button" class="rui-theme-toggle" data-rui-theme-toggle aria-label="Toggle theme">
+      <svg data-rui-theme-icon width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"></svg>
+      <span data-rui-theme-label>Dark</span>
+    </button>
+    <a class="rui-user-badge" href="https://auth.rohan.run.place/whoami" data-rui-user-badge>
+      <img class="rui-avatar-img" src="https://auth.rohan.run.place/whoami/avatar" alt="__USER__">
+      <div>
+        <div class="rui-user-name">__USER__</div>
+        <div class="rui-user-role">...</div>
+      </div>
+    </a>
+  </div>
+</header>
+
+<main class="goto-main">
+  <div class="top-strip">
+    <div class="top-left">
+      <h1 class="top-title">Shortlinks &amp; Internal DNS</h1>
+      <span class="kpi-pill" title="In-house DNS resolver (UDP/TCP)"><span class="kpi-dot"></span>DNS <code>172.30.0.4:53</code></span>
+      <span class="kpi-pill" title="Automatic IP authentication across workspaces"><span class="kpi-dot"></span>SSO IP Auth</span>
+      <span class="kpi-pill" title="Upstream DNS forwarders"><span class="kpi-dot kpi-dot-info"></span>Upstreams <code>1.1.1.1, 8.8.8.8</code></span>
+    </div>
+    <button class="btn-primary-sm" type="button" onclick="openModal()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Add Goto
+    </button>
+  </div>
+
+  <div class="ctrl-bar">
+    <div class="search-wrap">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Filter gotos, services, URLs..." oninput="applyFilters()">
+      <span class="kbd">/</span>
+    </div>
+    <div class="filter-pills" id="catPills"></div>
+    <form class="dns-inline" onsubmit="event.preventDefault();testDns();">
+      <input type="text" id="testHost" placeholder="DNS lookup (e.g. koel, myai)" aria-label="DNS hostname lookup">
+      <button class="btn-secondary-sm" type="submit" title="Resolve hostname via 172.30.0.4:53">Resolve</button>
+    </form>
+  </div>
+  <div id="testResult"></div>
+
+  <div class="table-wrap">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:140px;">Short Name</th>
+            <th>Service &amp; Description</th>
+            <th>Destination URL</th>
+            <th style="width:120px;">Category</th>
+            <th style="text-align:right;width:96px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="gotosBody">
+          <tr aria-hidden="true"><td><div class="rui-skel" style="width:70px;height:12px"></div></td><td><div class="rui-skel" style="width:65%;height:12px"></div></td><td><div class="rui-skel" style="width:85%;height:12px"></div></td><td><div class="rui-skel" style="width:64px;height:12px"></div></td><td><div class="rui-skel" style="width:68px;height:12px;margin-left:auto"></div></td></tr>
+          <tr aria-hidden="true"><td><div class="rui-skel" style="width:62px;height:12px"></div></td><td><div class="rui-skel" style="width:52%;height:12px"></div></td><td><div class="rui-skel" style="width:74%;height:12px"></div></td><td><div class="rui-skel" style="width:72px;height:12px"></div></td><td><div class="rui-skel" style="width:68px;height:12px;margin-left:auto"></div></td></tr>
+          <tr aria-hidden="true"><td><div class="rui-skel" style="width:80px;height:12px"></div></td><td><div class="rui-skel" style="width:58%;height:12px"></div></td><td><div class="rui-skel" style="width:80%;height:12px"></div></td><td><div class="rui-skel" style="width:60px;height:12px"></div></td><td><div class="rui-skel" style="width:68px;height:12px;margin-left:auto"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-foot">
+      <span id="gotoCount">Loading gotos...</span>
+      <span>Press <span class="kbd">/</span> to search · <span class="kbd">Esc</span> to close dialog</span>
+    </div>
+  </div>
+</main>
+
+<div class="modal-overlay" id="addModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">Add Firm-Wide Goto Link</h3>
+      <button type="button" class="ico-btn" onclick="closeModal()" aria-label="Close">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="gotoForm" onsubmit="saveGoto(event)">
+      <div class="form-group">
+        <label for="mKeyword">Goto Keyword (Short Name)</label>
+        <input type="text" id="mKeyword" placeholder="e.g. docs, jira, hub, wiki" required pattern="[a-zA-Z0-9_-]+" title="Alphanumeric with dashes/underscores only">
+      </div>
+      <div class="form-group">
+        <label for="mTarget">Target Destination URL</label>
+        <input type="url" id="mTarget" placeholder="https://example.com/ or internal URL" required>
+      </div>
+      <div class="form-group">
+        <label for="mTitle">Service Title</label>
+        <input type="text" id="mTitle" placeholder="e.g. Company Documentation" required>
+      </div>
+      <div class="form-group">
+        <label for="mDesc">Description (Optional)</label>
+        <input type="text" id="mDesc" placeholder="Brief note on what this service is">
+      </div>
+      <div class="form-group">
+        <label for="mCat">Category</label>
+        <select id="mCat">
+          <option value="Internal">Internal</option>
+          <option value="Infrastructure">Infrastructure</option>
+          <option value="AI & Dev">AI &amp; Dev</option>
+          <option value="Communication">Communication</option>
+          <option value="Entertainment">Entertainment</option>
+          <option value="External">External</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary-sm" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary-sm">Save Goto</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="goto-toast" id="gotoToast" role="status" aria-live="polite"></div>
+

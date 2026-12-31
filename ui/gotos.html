@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>In-House DNS &amp; Gotos — rohan.run.place</title>
+<link rel="icon" type="image/png" sizes="32x32" href="https://ui.rohan.run.place/brand/assets/goto/favicon-32.png">
+  <link rel="icon" type="image/x-icon" href="https://ui.rohan.run.place/brand/assets/goto/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://ui.rohan.run.place/brand/assets/goto/apple-touch-icon.png">
+<link rel="stylesheet" href="https://ui.rohan.run.place/run-ui.css?v=20261223_global2">
+<script>
+(function(){
+  try {
+    var _c = document.cookie;
+    var s = _c.indexOf('rui_theme=dark') !== -1 ? 'dark' : _c.indexOf('rui_theme=light') !== -1 ? 'light' : localStorage.getItem('rui-theme');
+    var t = (s === 'dark' || s === 'light')
+      ? s
+      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+<script src="https://ui.rohan.run.place/run-ui.js?v=20261223_global2" defer></script>
+<link rel="stylesheet" href="../src/pages/gotos.css">
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="../src/pages/gotos.tsx"></script>
+</body>
+</html>

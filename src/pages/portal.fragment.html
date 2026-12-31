@@ -1,0 +1,212 @@
+
+<header class="p-nav">
+  <a class="p-brand" href="/">
+    <span class="p-brand-ico" aria-hidden="true">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+    </span>
+    <span class="p-brand-title">Internal Hub</span>
+    <span class="p-dns-pill"><span class="p-dot"></span>DNS Active</span>
+  </a>
+  <div class="nav-right">
+    <a class="nav-link hide-sm" href="https://goto.rohan.run.place/">Gotos</a>
+    <a class="nav-link hide-sm" href="https://myapps.rohan.run.place/">MyApps</a>
+    <a class="nav-link hide-sm" href="/docs">Docs</a>
+    <a class="nav-link hide-sm" href="https://repo.rohan.run.place/">Repos</a>
+    <a class="nav-link hide-sm" id="hdrAccess" href="#accessPanel" style="display:none;">Access</a>
+    <button type="button" class="rui-theme-toggle" data-rui-theme-toggle aria-label="Toggle theme">
+      <svg data-rui-theme-icon width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"></svg>
+      <span data-rui-theme-label>Dark</span>
+    </button>
+    <a class="rui-user-badge" href="https://auth.rohan.run.place/whoami" data-rui-user-badge>
+      <img class="rui-avatar-img" src="https://auth.rohan.run.place/whoami/avatar" alt="__USER__">
+      <div><div class="rui-user-name">__USER__</div><div class="rui-user-role">...</div></div>
+    </a>
+  </div>
+</header>
+
+<main class="p-main">
+  <div class="goto-strip">
+    <div class="goto-strip-info">
+      <strong>Quick Goto</strong>
+      <code>koel/</code><code>mail/</code><code>cockpit/</code><code>db/</code><code>repo/</code><code>myai/</code>
+    </div>
+    <div class="goto-controls">
+      <input class="p-input" type="text" id="quickGoto" placeholder="Type keyword (e.g. koel, repo)" style="width:205px;" onkeydown="if(event.key==='Enter')launchGoto()">
+      <button class="p-btn p-btn-primary" type="button" onclick="launchGoto()">Go /</button>
+      <a class="p-btn" href="https://goto.rohan.run.place/">Manage Gotos</a>
+    </div>
+  </div>
+
+  <!-- Admin Site Access Control (with Multi-Select, Select All & Bulk Actions) -->
+  <section id="accessPanel" class="panel-card" style="display:none;">
+    <div class="panel-top">
+      <div class="panel-title-wrap">
+        <h2 class="panel-title">Site Access Control</h2>
+        <span class="panel-meta" id="accessCount">Loading sites...</span>
+      </div>
+      <div class="panel-meta">ON = Internal only (Docker, Tailscale &amp; LAN) · OFF = Public Internet (SSO still enforced)</div>
+    </div>
+    <div class="access-toolbar">
+      <input class="p-input" id="accessFilter" type="search" placeholder="Filter by service or host... (/)" aria-label="Filter sites" style="width:240px;max-width:100%;">
+      <button type="button" class="pill-btn active" data-state-filter="all">All</button>
+      <button type="button" class="pill-btn" data-state-filter="internal">Internal only</button>
+      <button type="button" class="pill-btn" data-state-filter="public">Public</button>
+      <button type="button" class="p-btn" style="margin-left:auto;height:26px;font-size:11.5px;" onclick="loadAccess(true)">Refresh</button>
+    </div>
+    <div class="bulk-bar" id="bulkBar">
+      <span class="bulk-count" id="bulkCount">0 selected</span>
+      <div class="bulk-actions">
+        <button type="button" class="p-btn p-btn-warn" id="bulkInternalBtn" onclick="bulkSetAccess(true)">Set Internal Only</button>
+        <button type="button" class="p-btn p-btn-ok" id="bulkPublicBtn" onclick="bulkSetAccess(false)">Set Public</button>
+        <button type="button" class="p-btn" onclick="clearSelection()">Clear</button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table class="access">
+        <thead>
+          <tr>
+            <th class="chk-cell"><input type="checkbox" id="selectAllChk" aria-label="Select all visible sites" title="Select / deselect all visible sites"></th>
+            <th>Service</th>
+            <th>Host</th>
+            <th class="switch-cell">Internal only</th>
+            <th class="state-cell">State</th>
+          </tr>
+        </thead>
+        <tbody id="accessRows"><tr><td colspan="5" style="padding:18px;text-align:center;color:var(--rui-text-muted);">Loading sites...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Dynamically grouped by live nginx internal-only state -->
+  <section class="internal-wrap" id="internalSection" style="display:none;">
+    <div class="sec-head">
+      <h2>Internal Only <span class="sec-sub">Blocked from public internet · Docker, Tailscale &amp; LAN only</span></h2>
+    </div>
+    <div class="grid" id="gridInternal"></div>
+  </section>
+
+  <div class="sec-head">
+    <h2>Enterprise Applications</h2>
+    <a class="sec-link" href="https://goto.rohan.run.place/">Manage all go links &rarr;</a>
+  </div>
+  <div class="grid" id="gridPublic">
+    <a class="tile" href="https://internal.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#06b6d4;"></span><span class="tile-goto">internal/</span></div>
+      <div class="tile-name">Internal Hub</div>
+      <div class="tile-desc">Access control &amp; internal developer portal</div>
+    </a>
+    <a class="tile" href="https://goto.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#4f8cff;"></span><span class="tile-goto">goto/</span></div>
+      <div class="tile-name">In-House DNS</div>
+      <div class="tile-desc">Configure firm-wide gotos &amp; DNS records</div>
+    </a>
+    <a class="tile" href="https://jobs.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#2563eb;"></span><span class="tile-goto">jobs/</span></div>
+      <div class="tile-name">Scheduled Jobs</div>
+      <div class="tile-desc">Timers, cron rules &amp; audit timeline</div>
+    </a>
+    <a class="tile" href="https://myai.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#3b82f6;"></span><span class="tile-goto">myai/</span></div>
+      <div class="tile-name">MyAI Copilot</div>
+      <div class="tile-desc">AI assistant with terminal &amp; browser</div>
+    </a>
+    <a class="tile" href="https://repo.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#6366f1;"></span><span class="tile-goto">repo/</span></div>
+      <div class="tile-name">Repo Explorer</div>
+      <div class="tile-desc">Code browser, diffs &amp; service health</div>
+    </a>
+    <a class="tile" href="https://db.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#2563eb;"></span><span class="tile-goto">db/</span></div>
+      <div class="tile-name">Firm DB Explorer</div>
+      <div class="tile-desc">Multi-node SQLite, Postgres &amp; Redis</div>
+    </a>
+    <a class="tile" href="https://incidents.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#dc2626;"></span><span class="tile-goto">incidents/</span></div>
+      <div class="tile-name">Incident Viewer</div>
+      <div class="tile-desc">Runbooks, responders &amp; alert stream</div>
+    </a>
+    <a class="tile" href="https://koel.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#ec4899;"></span><span class="tile-goto">koel/</span></div>
+      <div class="tile-name">Koel Music</div>
+      <div class="tile-desc">Stream company audio &amp; music library</div>
+    </a>
+    <a class="tile" href="https://mail.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#3b82f6;"></span><span class="tile-goto">mail/</span></div>
+      <div class="tile-name">SnappyMail</div>
+      <div class="tile-desc">Firm-wide webmail client</div>
+    </a>
+    <a class="tile" href="https://cockpit.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#f59e0b;"></span><span class="tile-goto">cockpit/</span></div>
+      <div class="tile-name">Cockpit Admin</div>
+      <div class="tile-desc">Linux server performance &amp; storage</div>
+    </a>
+    <a class="tile" href="https://portainer.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#06b6d4;"></span><span class="tile-goto">portainer/</span></div>
+      <div class="tile-name">Portainer CE</div>
+      <div class="tile-desc">Docker containers, stacks &amp; images</div>
+    </a>
+    <a class="tile" href="https://user.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#8b5cf6;"></span><span class="tile-goto">users/</span></div>
+      <div class="tile-name">User Directory</div>
+      <div class="tile-desc">LLDAP users &amp; group accounts</div>
+    </a>
+    <a class="tile" href="https://opencode.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#6366f1;"></span><span class="tile-goto">opencode/</span></div>
+      <div class="tile-name">OpenCode</div>
+      <div class="tile-desc">Cloud VS Code web environment</div>
+    </a>
+    <a class="tile" href="https://mailpit.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#eab308;"></span><span class="tile-goto">mailpit/</span></div>
+      <div class="tile-name">Mailpit</div>
+      <div class="tile-desc">Developer email capture &amp; SMTP</div>
+    </a>
+    <a class="tile" href="https://auth.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#64748b;"></span><span class="tile-goto">auth/</span></div>
+      <div class="tile-name">SSO Portal</div>
+      <div class="tile-desc">Authelia Single Sign-On portal</div>
+    </a>
+    <a class="tile" href="https://firewall.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#10b981;"></span><span class="tile-goto">firewall/</span></div>
+      <div class="tile-name">Firewall &amp; Proxy</div>
+      <div class="tile-desc">AdGuard Home DNS &amp; Squid limits</div>
+    </a>
+    <a class="tile" href="https://status.rohan.run.place/">
+      <div class="tile-top"><span class="dot" style="background:#10b981;"></span><span class="tile-goto">status/</span></div>
+      <div class="tile-name">System Status</div>
+      <div class="tile-desc">Live lightweight uptime monitor</div>
+    </a>
+    <a class="tile" href="/docs">
+      <div class="tile-top"><span class="dot" style="background:#10b981;"></span><span class="tile-goto">/docs</span></div>
+      <div class="tile-name">Firm Documentation</div>
+      <div class="tile-desc">Browse &amp; query Memory docs API</div>
+    </a>
+  </div>
+
+  <div class="util-grid">
+    <div class="util-card">
+      <h3>OAuth Callback Forwarder</h3>
+      <p>Paste a <code>http://127.0.0.1:&lt;port&gt;/callback?...</code> URL from CLI logins to complete auth on the server.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <input class="p-input" id="oauthUrl" type="text" placeholder="http://127.0.0.1:39391/callback?code=..." style="flex:1;min-width:190px;font-family:var(--rui-font-mono);font-size:11.5px;">
+        <select class="p-input" id="oauthTarget" style="width:125px;">
+          <option value="auto">Auto-detect</option>
+          <option value="host">a1 host</option>
+          <option value="workspace">My workspace</option>
+        </select>
+        <button id="oauthBtn" class="p-btn p-btn-primary" type="button" onclick="forwardOauth()">Complete</button>
+      </div>
+      <div id="oauthStatus" style="margin-top:6px;font-size:11.5px;display:none;"></div>
+    </div>
+
+    <div class="util-card">
+      <h3>Sandbox Ports</h3>
+      <p>Expose a service bound to <code>127.0.0.1</code> inside an OpenHands sandbox.</p>
+      <div id="sandboxes" style="font-size:12px;color:var(--rui-text-muted);" aria-busy="true">
+        <div class="rui-skel" style="width:45%;height:12px;margin:4px 0;"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="p-toast" id="pToast" role="status" aria-live="polite"></div>
+

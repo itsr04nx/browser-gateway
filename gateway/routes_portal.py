@@ -16,7 +16,7 @@ import time
 import urllib.parse
 
 from . import state
-from .config import load_template
+from .config import load_template, ui_html
 from .config import ADGUARD_PASS, ADGUARD_USER, MAX_SESSIONS, log
 from .db import execute, query
 from .dns_server import resolve_internal_ip
@@ -93,12 +93,12 @@ async def portal(request: Request):
         source = request.client.host if request.client else ""
         row = query("SELECT username FROM sessions WHERE ip = ?", (source,))
         user = row[0]["username"] if row else "guest"
-    return HTMLResponse(PORTAL_HTML.replace("__USER__", html.escape(user)))
+    return HTMLResponse(ui_html("portal", PORTAL_HTML).replace("__USER__", html.escape(user)))
 
 
 @router.api_route("/status", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def status_page(request: Request):
-    return HTMLResponse(STATUS_HTML)
+    return HTMLResponse(ui_html("status", STATUS_HTML))
 
 
 @router.get("/api/status-data")
@@ -237,7 +237,7 @@ async def gotos_page(request: Request):
     source = request.client.host if request.client else ""
     row = query("SELECT username FROM sessions WHERE ip = ?", (source,))
     user = row[0]["username"] if row else "admin"
-    return HTMLResponse(GOTOS_HTML.replace("__USER__", html.escape(user)))
+    return HTMLResponse(ui_html("gotos", GOTOS_HTML).replace("__USER__", html.escape(user)))
 
 
 @router.api_route("/resolve-goto", methods=["GET", "HEAD"])
